@@ -734,67 +734,67 @@ mpi_logparser.py -f output.log
 
 ## FAQ<a name="ZH-CN_TOPIC_0000002533293127"></a>
 
--   **[故障处理流程](#ZH-CN_TOPIC_0000002501533080)**  
+- **[故障处理流程](#ZH-CN_TOPIC_0000002501533080)**
 
--   **[作业进程数过大，报错：There are not enough slots available...](#ZH-CN_TOPIC_0000002533333081)**  
+- **[作业进程数过大，报错：There are not enough slots available...](#ZH-CN_TOPIC_0000002533333081)**
 
--   **[多节点运行mpirun时异常](#ZH-CN_TOPIC_0000002501533082)**  
+- **[多节点运行mpirun时异常](#ZH-CN_TOPIC_0000002501533082)**
 
--   **[多节点运行mpirun时报某个文件无法找到或打开](#ZH-CN_TOPIC_0000002501373230)**  
+- **[多节点运行mpirun时报某个文件无法找到或打开](#ZH-CN_TOPIC_0000002501373230)**
 
--   **[运行MPI作业提示网络设备内存无法分配](#ZH-CN_TOPIC_0000002533333083)**  
+- **[运行MPI作业提示网络设备内存无法分配](#ZH-CN_TOPIC_0000002533333083)**
 
--   **[指定网卡名称错误，报错：network device '***' is not available](#ZH-CN_TOPIC_0000002533293131)**  
+- **[指定网卡名称错误，报错：network device '***' is not available](#ZH-CN_TOPIC_0000002533293131)**
 
--   **[指定网络类型错误，提示指定的网络类型不可用](#ZH-CN_TOPIC_0000002501533084)**  
+- **[指定网络类型错误，提示指定的网络类型不可用](#ZH-CN_TOPIC_0000002501533084)**
 
--   **[指定主机名错误，报错：Name or service not known](#ZH-CN_TOPIC_0000002501373232)**  
+- **[指定主机名错误，报错：Name or service not known](#ZH-CN_TOPIC_0000002501373232)**
 
--   **[通信过程建链报错：ucp_ep_create(...)failed：Destination is unreachable](#ZH-CN_TOPIC_0000002533333085)**  
+- **[通信过程建链报错：ucp_ep_create(...)failed：Destination is unreachable](#ZH-CN_TOPIC_0000002533333085)**
 
--   **[在-x UCX_IB_GID_INDEX命令中指定GID后报错](#ZH-CN_TOPIC_0000002533293133)**  
+- **[在-x UCX_IB_GID_INDEX命令中指定GID后报错](#ZH-CN_TOPIC_0000002533293133)**
 
--   **[找不到ARP表项引起的超时报错：ibv_create_ah...failed: Connection timed out](#ZH-CN_TOPIC_0000002501533086)**  
+- **[找不到ARP表项引起的超时报错：ibv_create_ah...failed: Connection timed out](#ZH-CN_TOPIC_0000002501533086)**
 
--   **[由于网卡配置不当引起的超时报错：connect... failed：Connection timed out](#ZH-CN_TOPIC_0000002501373234)**  
+- **[由于网卡配置不当引起的超时报错：connect... failed：Connection timed out](#ZH-CN_TOPIC_0000002501373234)**
 
--   **[由于丢包等网络问题造成的UCP request timeout超时报错](#ZH-CN_TOPIC_0000002533333087)**  
+- **[由于丢包等网络问题造成的UCP request timeout超时报错](#ZH-CN_TOPIC_0000002533333087)**
 
--   **[由于丢包等网络原因引起的UD超时报错：UD endpoint ...... unhandled timeout error](#ZH-CN_TOPIC_0000002533293135)**  
+- **[由于丢包等网络原因引起的UD超时报错：UD endpoint ...... unhandled timeout error](#ZH-CN_TOPIC_0000002533293135)**
 
--   **[运行报错failed to bind memory，但应用仍可以正常结束](#ZH-CN_TOPIC_0000002501533088)**  
+- **[运行报错failed to bind memory，但应用仍可以正常结束](#ZH-CN_TOPIC_0000002501533088)**
 
--   **[Allgatherv算法4指定TCP传输，np大规格执行报错](#ZH-CN_TOPIC_0000002533293137)**  
+- **[Allgatherv算法4指定TCP传输，np大规格执行报错](#ZH-CN_TOPIC_0000002533293137)**
 
--   **[Allreduce算法8精度问题导致多次执行结果不一致](#ZH-CN_TOPIC_0000002501533090)**  
+- **[Allreduce算法8精度问题导致多次执行结果不一致](#ZH-CN_TOPIC_0000002501533090)**
 
--   **[超线程环境中rank进程未绑定至逻辑核上](#ZH-CN_TOPIC_0000002501373238)**  
+- **[超线程环境中rank进程未绑定至逻辑核上](#ZH-CN_TOPIC_0000002501373238)**
 
--   **[UCX版本不匹配告警](#ZH-CN_TOPIC_0000002533333091)**  
+- **[UCX版本不匹配告警](#ZH-CN_TOPIC_0000002533333091)**
 
--   **[UCP请求超时](#ZH-CN_TOPIC_0000002533293139)**  
+- **[UCP请求超时](#ZH-CN_TOPIC_0000002533293139)**
 
--   **[运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时出现内存耗尽问题](#ZH-CN_TOPIC_0000002501533092)**  
+- **[运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时出现内存耗尽问题](#ZH-CN_TOPIC_0000002501533092)**
 
--   **[运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes](#ZH-CN_TOPIC_0000002501373240)**  
+- **[运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes](#ZH-CN_TOPIC_0000002501373240)**
 
--   **[环境open files值较大时导致Hyper MPI启动慢](#ZH-CN_TOPIC_0000002533333093)**  
+- **[环境open files值较大时导致Hyper MPI启动慢](#ZH-CN_TOPIC_0000002533333093)**
 
--   **[UCX使用SDMA时，报错：UCX ERROR Failed to create sdma_device[0] handle](#ZH-CN_TOPIC_0000002533293141)**  
+- **[UCX使用SDMA时，报错：UCX ERROR Failed to create sdma_device[0] handle](#ZH-CN_TOPIC_0000002533293141)**
 
--   **[运行MPI作业，指定传输协议为RC或者UD时创建qp报错：Invalid argument](#ZH-CN_TOPIC_0000002501533094)**  
+- **[运行MPI作业，指定传输协议为RC或者UD时创建qp报错：Invalid argument](#ZH-CN_TOPIC_0000002501533094)**
 
--   **[运行MPI作业，指定传输协议为RC或者UD时创建qp报错：No space left on device](#ZH-CN_TOPIC_0000002501373242)**  
+- **[运行MPI作业，指定传输协议为RC或者UD时创建qp报错：No space left on device](#ZH-CN_TOPIC_0000002501373242)**
 
--   **[运行MPI作业，并启用Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：ibv_wr_complete fail, ret 12](#ZH-CN_TOPIC_0000002533333095)**  
+- **[运行MPI作业，并启用Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：ibv_wr_complete fail, ret 12](#ZH-CN_TOPIC_0000002533333095)**
 
--   **[运行MPI作业，网卡驱动报错：transport retry counter exceeded](#ZH-CN_TOPIC_0000002533293143)**  
+- **[运行MPI作业，网卡驱动报错：transport retry counter exceeded](#ZH-CN_TOPIC_0000002533293143)**
 
--   **[管理、计算网卡都使用板载网卡并安装RDMA驱动，跑多节点OSU集合通信测试不指定网卡报错](#ZH-CN_TOPIC_0000002501533096)**  
+- **[管理、计算网卡都使用板载网卡并安装RDMA驱动，跑多节点OSU集合通信测试不指定网卡报错](#ZH-CN_TOPIC_0000002501533096)**
 
--   **[满核运行集合通信(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)节点卡住挂死](#ZH-CN_TOPIC_0000002501373244)**  
+- **[满核运行集合通信(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)节点卡住挂死](#ZH-CN_TOPIC_0000002501373244)**
 
--   **[在MPI线程中使用fork方法新建线程，导致运行时报错](#ZH-CN_TOPIC_0000002533333097)**  
+- **[在MPI线程中使用fork方法新建线程，导致运行时报错](#ZH-CN_TOPIC_0000002533333097)**
 
 ### 故障处理流程<a name="ZH-CN_TOPIC_0000002501533080"></a>
 
@@ -2053,21 +2053,21 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 本文介绍当前Hyper MPI不同版本间所有的命令参数及其生效规则。
 
--   **[Hyper MPI 26.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002512187518)**  
+- **[Hyper MPI 26.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002512187518)**
 
--   **[Hyper MPI 25.2.1及以上版本命令参数](#ZH-CN_TOPIC_0000002546011807)**  
+- **[Hyper MPI 25.2.1及以上版本命令参数](#ZH-CN_TOPIC_0000002546011807)**
 
--   **[Hyper MPI 25.1.0.SPC001及以上版本命令参数](#ZH-CN_TOPIC_0000002533293147)**  
+- **[Hyper MPI 25.1.0.SPC001及以上版本命令参数](#ZH-CN_TOPIC_0000002533293147)**
 
--   **[Hyper MPI 25.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002501533100)**  
+- **[Hyper MPI 25.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002501533100)**  
 
--   **[Hyper MPI 25.0.0及以上版本命令参数](#ZH-CN_TOPIC_0000002501373248)**  
+- **[Hyper MPI 25.0.0及以上版本命令参数](#ZH-CN_TOPIC_0000002501373248)**
 
--   **[Hyper MPI 2.4.3及以上版本命令参数](#ZH-CN_TOPIC_0000002533333101)**  
+- **[Hyper MPI 2.4.3及以上版本命令参数](#ZH-CN_TOPIC_0000002533333101)**
 
--   **[Hyper MPI 1.3.*及以上版本命令参数](#ZH-CN_TOPIC_0000002533293149)**  
+- **[Hyper MPI 1.3.*及以上版本命令参数](#ZH-CN_TOPIC_0000002533293149)**
 
--   **[Hyper MPI 1.2.*及以下版本命令参数](#ZH-CN_TOPIC_0000002501533102)**  
+- **[Hyper MPI 1.2.*及以下版本命令参数](#ZH-CN_TOPIC_0000002501533102)**
 
 ### Hyper MPI 26.1.RC1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002512187518"></a>
 
@@ -2327,3 +2327,7 @@ Hyper MPI在支持1.3.*版本命令参数的基础上兼容1.2.*及以下版本�
 |许可证|就某一产品特定功能、容量、使用期限等方面进行授权的许可。许可可以是文件或序列号的形式，通常由加密码组成，操作权限随许可的级别而不同。|
 
 
+## 修订记录
+  |版本号|发布时期|修改内容|
+  |--|--|--|
+  |01|2026-06-30|第一次正式发布|
