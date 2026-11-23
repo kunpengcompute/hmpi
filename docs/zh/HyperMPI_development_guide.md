@@ -1,24 +1,24 @@
 # Hyper MPI 开发指南<a name="ZH-CN_TOPIC_0000001928382709"></a>
 
--   **[产品描述](#ZH-CN_TOPIC_0000002533293109)**  
+- **[产品描述](#ZH-CN_TOPIC_0000002533293109)**
 
--   **[操作指南](#ZH-CN_TOPIC_0000002501373216)**  
+- **[操作指南](#ZH-CN_TOPIC_0000002501373216)**
 
--   **[FAQ](#ZH-CN_TOPIC_0000002533293127)**  
+- **[FAQ](#ZH-CN_TOPIC_0000002533293127)**
 
--   **[算法地图](#ZH-CN_TOPIC_0000002501373246)**  
+- **[算法地图](#ZH-CN_TOPIC_0000002501373246)**
 
--   **[命令参数](#ZH-CN_TOPIC_0000002533333099)**  
+- **[命令参数](#ZH-CN_TOPIC_0000002533333099)**
 
--   **[术语&缩略语](#ZH-CN_TOPIC_0000002501373250)**  
+- **[术语&缩略语](#ZH-CN_TOPIC_0000002501373250)**
 
 ## 产品描述<a name="ZH-CN_TOPIC_0000002533293109"></a>
 
--   **[产品介绍](#ZH-CN_TOPIC_0000002501533062)**  
+- **[产品介绍](#ZH-CN_TOPIC_0000002501533062)**
 
--   **[软件架构](#ZH-CN_TOPIC_0000002501373210)**  
+- **[软件架构](#ZH-CN_TOPIC_0000002501373210)**
 
--   **[关键特性](#ZH-CN_TOPIC_0000002533333063)**  
+- **[关键特性](#ZH-CN_TOPIC_0000002533333063)**
 
 ### 产品介绍<a name="ZH-CN_TOPIC_0000002501533062"></a>
 
@@ -49,7 +49,7 @@ Hyper MPI在集合通信模式中，不管是大包数据，还是小包数据�
 
 -   Hyper MPI支持MPI 3.1标准，主要优化的集合通信操作如[表1](#_table8270659113516)所示。
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >Hyper MPI集合通信算法支持最大发送数据包长度为2<sup>32</sup>字节。
 
 **表 1**  集合通信操作说明
@@ -105,39 +105,39 @@ Hyper MPI的软件架构中各模块说明如[表1](#_d1e365)所示。
 
 Hyper MPI针对Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv、Gather、Scatterv、reduce_scatter和reduce_scatter_block的阻塞与非阻塞接口这七种集合操作，进行了算法和拓扑感知层面的优化，达到特定集合通信小包情形下的极致性能。相较于其他MPI，Hyper MPI具有以下关键特性：
 
--   新增UCG模块
+- 新增UCG模块
 
     Hyper MPI除了包含Open MPI的所有特性之外，增加了集合通信模块（UCG），该模块中含有大量自研集合通信算法，大幅度提升Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv、Gather、Scatterv、reduce_scatter和reduce_scatter_block的阻塞与非阻塞接口等集合通信函数的性能。该模块还包含部分集合通信接口的硬件卸载算法，大幅提升计算、通信交叠率。
 
--   新增KuComm组件
+- 新增KuComm组件
 
     Hyper MPI在hmpi层集合通信coll框架下新增KuComm分层拓扑组件，提供分层次拓扑框架能力，同时提供Bcast/Alltoall的阻塞集合操作接口，其他集合操作及点对点接口复用OpenMPI 4.x提供的功能。该组件为后续不同层级通信域使用各自最适合的集合通信组件，进行极致性能优化提供了良好基础。
 
--   新增FP16数据类型
+- 新增FP16数据类型
 
     Hyper MPI在hmpi层新增FP16半精度数据类型支持，支持AI4S场景基础加速库的开发。
 
     在mpi扩展模块中新增c/c++语言的半精度数据类型：MPIX_SHORT_FLOAT、MPIX_C_SHORT_FLOAT_COMPLEX、MPIX_CXX_SHORT_FLOAT_COMPLEX类型，使用时需要引入<mpi-ext.h>头文件。当前HPCKit中的编译器不支持Fortran的半精度类型real2和complex4，因此hmpi内部也暂不使能Fortran的半精度特性。
 
--   支持鲲鹏环境
+- 支持鲲鹏环境
 
     Hyper MPI可以在以鲲鹏芯片为核心的服务器和集群上发挥作用。
 
--   支持动态加载闭源组件
+- 支持动态加载闭源组件
 
     Hyper MPI开源版本安装后，可以将Hyper MPI闭源组件安装到开源Hyper MPI安装目录进行闭源特性使能，无需重新编译安装Hyper MPI开源版本，Hyper MPI闭源组件提供进一步的优化特性。
 
 ## 操作指南<a name="ZH-CN_TOPIC_0000002501373216"></a>
 
--   **[提交MPI作业](#ZH-CN_TOPIC_0000002533333069)**  
+- **[提交MPI作业](#ZH-CN_TOPIC_0000002533333069)**
 
--   **[运行MPI作业](#ZH-CN_TOPIC_0000002501533070)**  
+- **[运行MPI作业](#ZH-CN_TOPIC_0000002501533070)**
 
--   **[集合操作算法选择说明](#ZH-CN_TOPIC_0000002501373218)**  
+- **[集合操作算法选择说明](#ZH-CN_TOPIC_0000002501373218)**
 
--   **[KuComm使用说明](#ZH-CN_TOPIC_0000002501373220)**  
+- **[KuComm使用说明](#ZH-CN_TOPIC_0000002501373220)**
 
--   **[命令说明及示例](#ZH-CN_TOPIC_0000002533333073)**  
+- **[命令说明及示例](#ZH-CN_TOPIC_0000002533333073)**
 
 ### 提交MPI作业<a name="ZH-CN_TOPIC_0000002533333069"></a>
 
@@ -151,14 +151,14 @@ Hyper MPI并行作业的调度，通过配置Linux的SSH免密登录直接运行
 
 Hyper MPI支持的集合操作包含Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv和Scatterv。Hyper MPI支持如下算法模式。
 
--   默认算法模式：使用coll-ucg模块运行MPI作业，在运行作业时不需要添加“--mca coll ^ucg”参数。
--   指定算法模式：使用Open MPI原有的集合通信方式运行MPI作业，在运行作业时需要添加“--mca coll ^ucg”参数。
+- 默认算法模式：使用coll-ucg模块运行MPI作业，在运行作业时不需要添加“--mca coll ^ucg”参数。
+- 指定算法模式：使用Open MPI原有的集合通信方式运行MPI作业，在运行作业时需要添加“--mca coll ^ucg”参数。
 
 指定算法模式的示例如下：
 
 **mpirun -np** _16_ **-N** _2_ **--hostfile** _hf_ **--mca coll ^ucg** _test_case_
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >-   -np：表示所有节点总进程数，计算方式为单节点的进程数量（N）*节点数量。
 >-   -N：表示每个节点的进程数。
 >-   --hostfile：表示进程运行节点的配置文件。
@@ -557,25 +557,25 @@ Hyper MPI在HMPI层集合通信coll框架下新增KuComm分层拓扑组件，提
 
 ### 命令说明及示例<a name="ZH-CN_TOPIC_0000002533333073"></a>
 
--   **[传输模式选择说明](#ZH-CN_TOPIC_0000002533293121)**  
+- **[传输模式选择说明](#ZH-CN_TOPIC_0000002533293121)**
 
--   **[进程分布](#ZH-CN_TOPIC_0000002501533074)**  
+- **[进程分布](#ZH-CN_TOPIC_0000002501533074)**
 
--   **[关闭OOB功能](#ZH-CN_TOPIC_0000002533333075)**  
+- **[关闭OOB功能](#ZH-CN_TOPIC_0000002533333075)**
 
--   **[多网络平面场景使用说明](#ZH-CN_TOPIC_0000002533293123)**  
+- **[多网络平面场景使用说明](#ZH-CN_TOPIC_0000002533293123)**
 
--   **[HUCX RC多网口容错](#ZH-CN_TOPIC_0000002501533076)**  
+- **[HUCX RC多网口容错](#ZH-CN_TOPIC_0000002501533076)**
 
--   **[启动时延优化](#ZH-CN_TOPIC_0000002501373224)**  
+- **[启动时延优化](#ZH-CN_TOPIC_0000002501373224)**
 
--   **[命令示例](#ZH-CN_TOPIC_0000002533333077)**  
+- **[命令示例](#ZH-CN_TOPIC_0000002533333077)**
 
--   **[SDMA使用场景说明](#ZH-CN_TOPIC_0000002533293125)**  
+- **[SDMA使用场景说明](#ZH-CN_TOPIC_0000002533293125)**
 
--   **[Stars使用场景说明](#ZH-CN_TOPIC_0000002501533078)**  
+- **[Stars使用场景说明](#ZH-CN_TOPIC_0000002501533078)**
 
--   **[MPI超时日志分析脚本使用说明](#ZH-CN_TOPIC_0000002501373226)**  
+- **[MPI超时日志分析脚本使用说明](#ZH-CN_TOPIC_0000002501373226)**
 
 #### 传输模式选择说明<a name="ZH-CN_TOPIC_0000002533293121"></a>
 
