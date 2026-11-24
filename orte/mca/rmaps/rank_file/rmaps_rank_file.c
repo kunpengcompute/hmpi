@@ -54,6 +54,11 @@
 #include "orte/mca/rmaps/rank_file/rmaps_rank_file_lex.h"
 #include "orte/runtime/orte_globals.h"
 
+#ifndef STR
+#define STR_HELPER(x) #x
+#define STR(x) STR_HELPER(x)
+#endif
+
 static int orte_rmaps_rf_map(orte_job_t *jdata);
 
 orte_rmaps_base_module_t orte_rmaps_rank_file_module = {
@@ -419,7 +424,8 @@ static int orte_rmaps_donau_affinity_file_parse(const char *affinityfile)
         char hostname[DONAU_MAX_NODENAME_LENGTH] = {0};
         char physical_index[DONAU_MAX_NODENAME_LENGTH] = {0};
         char logical_index[DONAU_MAX_NODENAME_LENGTH] = {0};
-        if (sscanf(line, "%d %s %s %s", &rank_ID, hostname, physical_index, logical_index) != 4) {
+        if (sscanf(line, "%d %" STR(DONAU_MAX_NODENAME_LENGTH_MINUS_1) "s %" STR(DONAU_MAX_NODENAME_LENGTH_MINUS_1) "s %"
+            STR(DONAU_MAX_NODENAME_LENGTH_MINUS_1) "s", &rank_ID, hostname, physical_index, logical_index) != 4) {
             opal_output_verbose(10, orte_rmaps_base_framework.framework_output,
                                 "rmaps/rank_file: Get the wrong num of params in CCS_COSCHED_MPI_AFFINITY_FILE");
             break;
@@ -433,6 +439,8 @@ static int orte_rmaps_donau_affinity_file_parse(const char *affinityfile)
             orte_show_help("help-rmaps_rank_file.txt", "bad-syntax", true, affinityfile);
             rc = ORTE_ERR_BAD_PARAM;
             ORTE_ERROR_LOG(rc);
+            free(line);
+            fclose(fp);
             return rc;
         }
         /* check if this is the local node */
