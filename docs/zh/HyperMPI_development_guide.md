@@ -84,7 +84,7 @@ Hyper MPI基于Open MPI的MCA（Modular Component Architecture）框架和Open U
 
 Hyper MPI的软件架构如[图1](#_fig1346311476342)所示。
 
-**图 1** Hyper MPI软件架构<a name="_fig1346311476342"></a>  
+**图 1** Hyper MPI软件架构<a name="_fig1346311476342"></a>
 ![](figures/Hyper-MPI软件架构.png "Hyper-MPI软件架构")
 
 Hyper MPI的软件架构中各模块说明如[表1](#_d1e365)所示。
@@ -178,7 +178,7 @@ Hyper MPI默认对业务进程按照core的策略进行绑核，如果业务进�
 
     **mpirun --rankfile** _rf_ _test_case_
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >--rankfile配置项无法与--hostfile或-N选项同时使用。
 
 -   可以通过配置**--bind-to core**或**--bind-to** **numa**或**--bind-to** **socket**实现粗粒度绑核。运行命令示例如下：
@@ -197,7 +197,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
 **mpirun -np** _16_ **-N** _2_ **--hostfile** _hf_ **test_case**
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >Hyper MPI中并非每一个算法都支持所有的场景，在一些不支持场景下，会回退至支持的算法，详情请参见[特性支持与功能回退说明](#ZH-CN_TOPIC_0000002501533072)。
 
 **通过指定算法运行MPI作业<a name="title5707mcpsimp"></a>**
@@ -216,7 +216,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
         **export UCG_PLANC_UCX_**_ALLREDUCE_**_ATTR=I:**_id_[**S:**_score_**R:**_start_-_end_]
 
-        >![](public_sys-resources/icon-note.gif) **说明：** 
+        >![](public_sys-resources/icon-note.gif) **说明：**
         >-   id：表示对应算法的序号。对应算法的序号请参见[算法地图](#ZH-CN_TOPIC_0000002501373246)。如果算法选择的数值不在有效范围内，则会执行默认算法。
         >-   score：表示算法分数，分数越高，算法优先级越高。如果不指定，默认该算法优先级最高。取值为任意自然数。
         >-   start-end：表示算法适用的包大小范围。如果不指定，默认该算法适用于所有包大小。start、end的取值为任意自然数。
@@ -281,15 +281,15 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
 ### 集合操作算法选择说明<a name="ZH-CN_TOPIC_0000002501373218"></a>
 
--   **[指定算法说明](#ZH-CN_TOPIC_0000002533333071)**  
+- **[指定算法说明](#ZH-CN_TOPIC_0000002533333071)**
 
--   **[推荐命令](#ZH-CN_TOPIC_0000002533293119)**  
+- **[推荐命令](#ZH-CN_TOPIC_0000002533293119)**
 
--   **[特性支持与功能回退说明](#ZH-CN_TOPIC_0000002501533072)**  
+- **[特性支持与功能回退说明](#ZH-CN_TOPIC_0000002501533072)**
 
 #### 指定算法说明<a name="ZH-CN_TOPIC_0000002533333071"></a>
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >以下算法序号对应的算法内容请参见[算法地图](#ZH-CN_TOPIC_0000002501373246)。
 
 **关于Allreduce指定算法的说明<a name="title4253mcpsimp"></a>**
@@ -380,7 +380,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
     **-x UCG_PLANC_UCX_SCATTERV_NA_KNTREE_INTRA_DEGREE=**_3_
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >-   Scatterv操作的算法3在数据量较小的场景下性能较优，数据量大的场景下性能较差。
 >-   由于Scatterv操作无法根据数据量的大小自动选择最优算法，建议在数据量较小的场景下使用算法3。
 
@@ -586,7 +586,7 @@ Hyper MPI在HMPI层集合通信coll框架下新增KuComm分层拓扑组件，提
 回显示例：
 
 ```
-#   Transport: ud_verbs 
+#   Transport: ud_verbs
 #      Device: mlx5_0:1
 ```
 
@@ -645,7 +645,7 @@ Hyper MPI中HUCX实现了RC（Reliably Connected）多网口容错（rc_failover
 |-x UCX_NET_DEVICES=*mlx5_0:1*,*mlx5_1:1*|否|设置网口的选择范围。默认从全部网口中选择。|
 
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >-   在同一业务进程中，HUCX多网口容错只会在选择的网口范围内进行，不会在未指定的网口中进行切换；当选择的网口数高于设置的多轨数量时，会按照多轨数量进行选择网口（部分网口可能未被选中）。
 >-   在同一业务进程中，某网口出现故障后，业务流量会被自动切换到其他可用网口；故障网口恢复后，当前业务不会再次选择曾故障网口；新业务进程不受此影响。
 >-   当业务进行中某网口出现故障，无其他可用网口可供切换时，业务仍然报错退出。
@@ -687,7 +687,7 @@ Hyper MPI使用MPI_Allreduce算法6、MPI_Barrier算法5和MPI_Bcast算法3能�
 
     **mpirun -np** _384_ **-N** _48_ **--hostfile hf --bind-to core --map-by socket --rank-by core --mca btl ^vader,tcp,openib -x UCX_TLS=sm,ud -x UCG_PLANC_STARS_TLS=rc_acc** **-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET=y** **-x UCG_PLANC=ucx,stars -x UCX_UD_VERBS_ROCE_LOCAL_SUBNET=y -x UCG_PLANC_STARS_IBCAST_ATTR=I:**_1_**S:**_200_**R:**_0_ **-x UCG_PLANC_STARS_IALLGATHERV_ATTR=I:**_1_**S:**_200_**R:**_0_ **-x UCG_PLANC_STARS_ISCATTERV_ATTR=I:**_1_**S:**_200_**R:**_0_ **-x UCG_PLANC_STARS_IALLTOALLV_ATTR=I:**_1_**S:**_200_**R:**_0_ **-x UCG_PLANC_STARS_IBARRIER_ATTR=I:**_1_**S:**_200_**R:**_0_ _test_case_
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >IB和RoCE两种网络环境均使用鲲鹏服务器架构和Mellanox类型的网卡。
 
 #### SDMA使用场景说明<a name="ZH-CN_TOPIC_0000002533293125"></a>
@@ -703,8 +703,8 @@ System Direct memory access（SDMA）是系统中负责数据的高带宽低延�
 MPI应用使用非阻塞集合通信接口，将通信任务卸载到Stars硬件执行，释放出的CPU资源用于执行其它计算任务，适用于大包通信的场景。推荐鲲鹏920 72F系列使用Hyper MPI加Stars的场景为单通信域进程数不大于1024。编程范式可参考如下示例：
 
 ```
-MPI_Ibcast(); // 异步集合通信接口,通信任务卸载到Stars硬件执行 
-Compute();   // MPI应用插入其他计算任务，通信后台执行 
+MPI_Ibcast(); // 异步集合通信接口,通信任务卸载到Stars硬件执行
+Compute();   // MPI应用插入其他计算任务，通信后台执行
 MPI_Wait();   // 等待通信完成
 ```
 
@@ -827,37 +827,37 @@ Hyper MPI提交任务出现异常或者报错时，可通过“回退法”来�
 
 ```
 -------------------------------------------------------------------------- 
-There are not enough slots available in the system to satisfy the 1025 
-slots that were requested by the application: 
+There are not enough slots available in the system to satisfy the 1025
+slots that were requested by the application:
   
-  hmpifile_2021/allreduce/AllReduce 
+  hmpifile_2021/allreduce/AllReduce
   
-Either request fewer slots for your application, or make more slots 
-available for use. 
+Either request fewer slots for your application, or make more slots
+available for use.
   
-A "slot" is the Open MPI term for an allocatable unit where we can 
-launch a process.  The number of slots available are defined by the 
-environment in which Open MPI processes are run: 
+A "slot" is the Open MPI term for an allocatable unit where we can
+launch a process.  The number of slots available are defined by the
+environment in which Open MPI processes are run:
   
-  1. Hostfile, via "slots=N" clauses (N defaults to number of 
-     processor cores if not provided) 
-  2. The --host command line parameter, via a ":N" suffix on the 
-     hostname (N defaults to 1 if not provided) 
-  3. Resource manager (e.g., SLURM, PBS/Torque, LSF, etc.) 
-  4. If none of a hostfile, the --host command line parameter, or an 
-     RM is present, Open MPI defaults to the number of processor cores 
+  1. Hostfile, via "slots=N" clauses (N defaults to number of
+     processor cores if not provided)
+  2. The --host command line parameter, via a ":N" suffix on the
+     hostname (N defaults to 1 if not provided)
+  3. Resource manager (e.g., SLURM, PBS/Torque, LSF, etc.)
+  4. If none of a hostfile, the --host command line parameter, or an
+     RM is present, Open MPI defaults to the number of processor cores
   
-In all the above cases, if you want Open MPI to default to the number 
+In all the above cases, if you want Open MPI to default to the number
 of hardware threads instead of the number of processor cores, use the 
---use-hwthread-cpus option. 
+--use-hwthread-cpus option.
   
 Alternatively, you can use the --oversubscribe option to ignore the 
 number of available slots when deciding the number of processes to 
-launch. 
+launch.
 --------------------------------------------------------------------------
 ```
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >1025：表示提交MPI作业的进程数。
 
 **可能原因<a name="title3571mcpsimp"></a>**
@@ -872,26 +872,26 @@ launch.
     **lscpu**
 
     ```
-    Architecture:          aarch64 
-    Byte Order:            Little Endian 
-    CPU(s):                128 
-    On-line CPU(s) list:   0-127 
-    Thread(s) per core:    1 
-    Core(s) per socket:    64 
-    Socket(s):             2 
-    NUMA node(s):          4 
-    Model:                 0 
-    CPU max MHz:           2600.0000 
-    CPU min MHz:           200.0000 
-    BogoMIPS:              200.00 
-    L1d cache:             64K 
-    L1i cache:             64K 
-    L2 cache:              512K 
-    L3 cache:              65536K 
-    NUMA node0 CPU(s):     0-31 
-    NUMA node1 CPU(s):     32-63 
-    NUMA node2 CPU(s):     64-95 
-    NUMA node3 CPU(s):     96-127 
+    Architecture:          aarch64
+    Byte Order:            Little Endian
+    CPU(s):                128
+    On-line CPU(s) list:   0-127
+    Thread(s) per core:    1
+    Core(s) per socket:    64
+    Socket(s):             2
+    NUMA node(s):          4
+    Model:                 0
+    CPU max MHz:           2600.0000
+    CPU min MHz:           200.0000
+    BogoMIPS:              200.00
+    L1d cache:             64K
+    L1i cache:             64K
+    L2 cache:              512K
+    L3 cache:              65536K
+    NUMA node0 CPU(s):     0-31
+    NUMA node1 CPU(s):     32-63
+    NUMA node2 CPU(s):     64-95
+    NUMA node3 CPU(s):     96-127
     Flags:                 fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma dcpop
     ```
 
@@ -911,19 +911,19 @@ launch.
 -   多节点运行**mpirun**命令时，出现如下报错信息：
 
     ```
-    [1632387881.405868] [arm-node88:57923:0]       mm_posix.c:194  UCX  ERROR shm_open(file_name=/ucx_shm_posix_23f3f65f flags=0xc2) failed: Permission denied 
-    [1632387881.405910] [arm-node88:57923:0]        uct_mem.c:132  UCX  ERROR failed to allocate 8447 bytes using md posix for mm_recv_fifo: Shared memory error 
+    [1632387881.405868] [arm-node88:57923:0]       mm_posix.c:194  UCX  ERROR shm_open(file_name=/ucx_shm_posix_23f3f65f flags=0xc2) failed: Permission denied
+    [1632387881.405910] [arm-node88:57923:0]        uct_mem.c:132  UCX  ERROR failed to allocate 8447 bytes using md posix for mm_recv_fifo: Shared memory error
     [1632387881.405917] [arm-node88:57923:0]       mm_iface.c:605  UCX  ERROR mm_iface failed to allocate receive FIFO 
-    [arm-node88:57923] coll_ucx_component.c:360  Warning: Failed to create UCG worker, automatically select other available and highest priority collective component. 
-    [1632387881.411347] [arm-node88:57923:0]       mm_posix.c:194  UCX  ERROR shm_open(file_name=/ucx_shm_posix_6ae5143e flags=0xc2) failed: Permission denied 
-    [1632387881.411359] [arm-node88:57923:0]        uct_mem.c:132  UCX  ERROR failed to allocate 8447 bytes using md posix for mm_recv_fifo: Shared memory error 
+    [arm-node88:57923] coll_ucx_component.c:360  Warning: Failed to create UCG worker, automatically select other available and highest priority collective component.
+    [1632387881.411347] [arm-node88:57923:0]       mm_posix.c:194  UCX  ERROR shm_open(file_name=/ucx_shm_posix_6ae5143e flags=0xc2) failed: Permission denied
+    [1632387881.411359] [arm-node88:57923:0]        uct_mem.c:132  UCX  ERROR failed to allocate 8447 bytes using md posix for mm_recv_fifo: Shared memory error
     [1632387881.411366] [arm-node88:57923:0]       mm_iface.c:605  UCX ERROR mm_iface failed to allocate receive FIFO 
-    [arm-node88:57923] pml_ucx.c:274  Error: Failed to create UCP worker 
-    [arm-node88:57923] *** An error occurred in MPI_Allreduce 
-    [arm-node88:57923] *** reported by process [878510081,70368744177671] 
-    [arm-node88:57923] *** on communicator MPI_COMM_WORLD 
-    [arm-node88:57923] *** MPI_ERR_INTERN: internal error 
-    [arm-node88:57923] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort, 
+    [arm-node88:57923] pml_ucx.c:274  Error: Failed to create UCP worker
+    [arm-node88:57923] *** An error occurred in MPI_Allreduce
+    [arm-node88:57923] *** reported by process [878510081,70368744177671]
+    [arm-node88:57923] *** on communicator MPI_COMM_WORLD
+    [arm-node88:57923] *** MPI_ERR_INTERN: internal error
+    [arm-node88:57923] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
     [arm-node88:57923] ***    and potentially your MPI job)
     ```
 
@@ -1033,7 +1033,7 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
 
     **mpirun  -np** _16_ **-N** _2_ **--hostfile** _~/hmpifile_2021/hostfile/hf8_ **-x UCX_NET_DEVICES=**_mlx5_0:1_ _~/hmpifile_2021/allreduce/AllReduce_
 
-    >![](public_sys-resources/icon-note.gif) **说明：** 
+    >![](public_sys-resources/icon-note.gif) **说明：**
     >-   ~/hmpifile_2021/hostfile：表示指定作业运行节点的文件路径。
     >-   hf8：表示指定作业运行节点的文件。
     >-   ~/hmpifile_2021/allreduce：表示指定运行作业的路径。
@@ -1051,14 +1051,14 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
     **mpirun  -np 16  -N 2  --hostfile ~/hmpifile_2021/hostfile/hf8 -x UCX_NET_DEVICES=mlx5_0:1 -x UCX_TLS=tcp ~/hmpifile_2021/allreduce/AllReduce**
 
     ```
-    [1632384264.377328] [arm-node132:2637768:0]    ucp_context.c:1073 UCX  ERROR no usable transports/devices (asked tcp on network:mlx5_0:1 ) 
-    [arm-node132:2637768] *** An error occurred in MPI_Allreduce 
-    [arm-node132:2637768] *** reported by process [2539913217,0] 
-    [arm-node132:2637768] *** on communicator MPI_COMM_WORLD 
-    [arm-node132:2637768] *** MPI_ERR_INTERN: internal error 
-    [arm-node132:2637768] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort, 
-    [arm-node132:2637768] ***    and potentially your MPI job) 
-    [arm-node132:2637714] 7 more processes have sent help message help-mpi-errors.txt / mpi_errors_are_fatal 
+    [1632384264.377328] [arm-node132:2637768:0]    ucp_context.c:1073 UCX  ERROR no usable transports/devices (asked tcp on network:mlx5_0:1 )
+    [arm-node132:2637768] *** An error occurred in MPI_Allreduce
+    [arm-node132:2637768] *** reported by process [2539913217,0]
+    [arm-node132:2637768] *** on communicator MPI_COMM_WORLD
+    [arm-node132:2637768] *** MPI_ERR_INTERN: internal error
+    [arm-node132:2637768] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+    [arm-node132:2637768] ***    and potentially your MPI job)
+    [arm-node132:2637714] 7 more processes have sent help message help-mpi-errors.txt / mpi_errors_are_fatal
     [arm-node132:2637714] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
     ```
 
@@ -1080,7 +1080,7 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
     **ucx_info -d**
 
     ```
-    Transport: rc_mlx5 
+    Transport: rc_mlx5
     Device: mlx5_0:1
     ```
 
@@ -1088,7 +1088,7 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
 
     **mpirun  -np** _16_ **-N** _2_ **--hostfile** _~/hmpifile_2021/hostfile/hf8_ **-x UCX_NET_DEVICES=**_mlx5_0:1_ **-x UCX_TLS=**_rc_mlx5_ _~/hmpifile_2021/allreduce/AllReduce_
 
-    >![](public_sys-resources/icon-note.gif) **说明：** 
+    >![](public_sys-resources/icon-note.gif) **说明：**
     >-   ~/hmpifile_2021/hostfile：表示指定作业运行节点的文件路径。
     >-   hf8：表示指定作业运行节点的文件。
     >-   ~/hmpifile_2021/allreduce：表示指定运行作业的路径。
@@ -1107,43 +1107,43 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
 **mpirun  -np 16  -N 2  --hostfile ~/hmpifile_2021/hostfile/hf8 -x UCX_NET_DEVICES=mlx5_0:1 /home/hmpi_user/hmpifile_2021/allreduce/AllReduce**
 
 ```
-ssh: Could not resolve hostname arm-node056: Name or service not known 
+ssh: Could not resolve hostname arm-node056: Name or service not known
 -------------------------------------------------------------------------- 
-ORTE was unable to reliably start one or more daemons. 
-This usually is caused by: 
+ORTE was unable to reliably start one or more daemons.
+This usually is caused by:
   
-* not finding the required libraries and/or binaries on 
-  one or more nodes. Please check your PATH and LD_LIBRARY_PATH 
-  settings, or configure OMPI with --enable-orterun-prefix-by-default 
+* not finding the required libraries and/or binaries on
+  one or more nodes. Please check your PATH and LD_LIBRARY_PATH
+  settings, or configure OMPI with --enable-orterun-prefix-by-default
   
-* lack of authority to execute on one or more specified nodes. 
-  Please verify your allocation and authorities. 
+* lack of authority to execute on one or more specified nodes.
+  Please verify your allocation and authorities.
   
-* the inability to write startup files into /tmp (--tmpdir/orte_tmpdir_base). 
-  Please check with your sys admin to determine the correct location to use. 
+* the inability to write startup files into /tmp (--tmpdir/orte_tmpdir_base).
+  Please check with your sys admin to determine the correct location to use.
   
-*  compilation of the orted with dynamic libraries when static are required 
-  (e.g., on Cray). Please check your configure cmd line and consider using 
-  one of the contrib/platform definitions for your system type. 
+*  compilation of the orted with dynamic libraries when static are required
+  (e.g., on Cray). Please check your configure cmd line and consider using
+  one of the contrib/platform definitions for your system type.
   
-* an inability to create a connection back to mpirun due to a 
-  lack of common network interfaces and/or no route found between 
-  them. Please check network connectivity (including firewalls 
-  and network routing requirements). 
+* an inability to create a connection back to mpirun due to a
+  lack of common network interfaces and/or no route found between
+  them. Please check network connectivity (including firewalls
+  and network routing requirements).
 -------------------------------------------------------------------------- 
 -------------------------------------------------------------------------- 
-ORTE does not know how to route a message to the specified daemon 
-located on the indicated node: 
+ORTE does not know how to route a message to the specified daemon
+located on the indicated node:
   
-  my node:   arm-node056 
-  target node:  arm-node011 
+  my node:   arm-node056
+  target node:  arm-node011
   
-This is usually an internal programming error that should be 
-reported to the developers. In the meantime, a workaround may 
-be to set the MCA param routed=direct on the command line or 
-in your environment. We apologize for the problem. 
+This is usually an internal programming error that should be
+reported to the developers. In the meantime, a workaround may
+be to set the MCA param routed=direct on the command line or
+in your environment. We apologize for the problem.
 -------------------------------------------------------------------------- 
-[arm-node132:2640389] 5 more processes have sent help message help-errmgr-base.txt / no-path 
+[arm-node132:2640389] 5 more processes have sent help message help-errmgr-base.txt / no-path
 [arm-node132:2640389] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 ```
 
@@ -1160,7 +1160,7 @@ in your environment. We apologize for the problem.
 
         **vi ~**_/hmpifile_2021/hostfile/hf8_
 
-    >![](public_sys-resources/icon-note.gif) **说明：** 
+    >![](public_sys-resources/icon-note.gif) **说明：**
     >-   ~/hmpifile_2021/hostfile：表示指定作业运行节点的文件路径。
     >-   hf8：表示指定作业运行节点的文件。
 
@@ -1176,7 +1176,7 @@ in your environment. We apologize for the problem.
 
     **mpirun  -np** _16_ **-N** _2_ **--hostfile** _~/hmpifile_2021/hostfile/hf8_ **-x UCX_NET_DEVICES=**_mlx5_0:1_ _~/hmpifile_2021/allreduce/AllReduce_
 
-    >![](public_sys-resources/icon-note.gif) **说明：** 
+    >![](public_sys-resources/icon-note.gif) **说明：**
     >-   ~/hmpifile_2021/allreduce：表示指定运行作业的路径。
     >-   AllReduce：表示指定的运行作业。
 
@@ -1239,7 +1239,7 @@ pml_ucx.c:384  Error: ucp_ep_create(proc=1) failed: Destination is unreachable
         5
         ```
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >5：表示查询到的GID值。
 
 1.  执行以下命令，指定GID值为[步骤2](#d1e7678)中查询到的GID的值，例如5。
@@ -1257,7 +1257,7 @@ pml_ucx.c:384  Error: ucp_ep_create(proc=1) failed: Destination is unreachable
         按“i”进入编辑模式，添加如下内容。
 
         ```
-        v2_gid=$(show_gids | grep -E "((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])" | grep v2 | awk '{print $3}') 
+        v2_gid=$(show_gids | grep -E "((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])" | grep v2 | awk '{print $3}')
         export UCX_IB_GID_INDEX=$v2_gid
         ```
 
@@ -1274,35 +1274,35 @@ pml_ucx.c:384  Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 用户在提交大规模MPI作业时高概率报错建链超时，作业输出日志报错有“Connection timed out”：
 
 ```
-[agent363:373418:0:373418]    ud iface.c:49   Fatal: iface 0x1ddfcb30: failed to get peer address 
-=== backtrace (tid: 373418) ==== 
-0 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucs.so.0(ucs_fatal_error_message+0x38) [0x40012c420128] 
-1 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucs.so.0(+0x2025c) [0x40012c42025c] 
-2 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/ucx/libuct_ib.so.0(uct_ud_iface_cep_insert_ep+0) [0x40012c5157e0] 
-3 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/ucx/libuct_ib.so.0(uct_ud_ep_create_connected_common+0xd4) [0x40012c5184c4] 
-4 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_wireup_ep_connect_aux+0xc0) [0x400127f51be0] 
-5 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_wireup_ep_connect+0xe4)[0x400127f522e4] 
-6 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_wireup_init_lanes+0x8d4)[0x400127f53e94] 
-7 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_ep_create_to_worker_addr+0x78) [0x400127f1cf58] 
-8 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_ep_create+0x4b0) [0x400127f1dbbe] 
-9 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/openmpi/mca_pml_ucx.so(+0x5940)[0x400127e55940] 
-10 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/openmpi/mca_pm1_ucx.so(mca_pml_ucx_send+0x198) [0x400127e54304] 
-11 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(ompi_coll_base_sendrecv_actual+0xbc)[0x4001266ffafc] 
-12 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(ompi_coll_base_sendrecv_intra_bruck+0xac)[0x4001266fe710] 
-13 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/openmpi/mca_coll_ucx.so(+0x5b08) [0x40012cb25b08] 
-14 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(mca_coll_base_comm_select+0x880)[0x4001266f3d64] 
-15 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(ompi_mpi_init+0xe30) [0x40012672a7a4] 
-16 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(MPI_Init+0xa8) [0x4001266d8468] 
-17  hello_mpi() [0x4008c0] 
-18 /usr/lib64/libc.so.6(__libc_start_main+0xe0) [0x400126813f40] 
-19 hello_mpi() [0x4007dc] 
+[agent363:373418:0:373418]    ud iface.c:49   Fatal: iface 0x1ddfcb30: failed to get peer address
+=== backtrace (tid: 373418) ====
+0 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucs.so.0(ucs_fatal_error_message+0x38) [0x40012c420128]
+1 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucs.so.0(+0x2025c) [0x40012c42025c]
+2 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/ucx/libuct_ib.so.0(uct_ud_iface_cep_insert_ep+0) [0x40012c5157e0]
+3 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/ucx/libuct_ib.so.0(uct_ud_ep_create_connected_common+0xd4) [0x40012c5184c4]
+4 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_wireup_ep_connect_aux+0xc0) [0x400127f51be0]
+5 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_wireup_ep_connect+0xe4)[0x400127f522e4]
+6 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_wireup_init_lanes+0x8d4)[0x400127f53e94]
+7 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_ep_create_to_worker_addr+0x78) [0x400127f1cf58]
+8 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hucx/lib/libucp.so.0(ucp_ep_create+0x4b0) [0x400127f1dbbe]
+9 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/openmpi/mca_pml_ucx.so(+0x5940)[0x400127e55940]
+10 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/openmpi/mca_pm1_ucx.so(mca_pml_ucx_send+0x198) [0x400127e54304]
+11 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(ompi_coll_base_sendrecv_actual+0xbc)[0x4001266ffafc]
+12 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(ompi_coll_base_sendrecv_intra_bruck+0xac)[0x4001266fe710]
+13 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/openmpi/mca_coll_ucx.so(+0x5b08) [0x40012cb25b08]
+14 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(mca_coll_base_comm_select+0x880)[0x4001266f3d64]
+15 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(ompi_mpi_init+0xe30) [0x40012672a7a4]
+16 /share/software/mpi/hmpi/1.2.1/bisheng2.5.0/hmpi/lib/libmpi.so.40(MPI_Init+0xa8) [0x4001266d8468]
+17  hello_mpi() [0x4008c0]
+18 /usr/lib64/libc.so.6(__libc_start_main+0xe0) [0x400126813f40]
+19 hello_mpi() [0x4007dc]
 ================================
 ```
 
 作业错误日志有“failed to get peer address”：
 
 ```
-[1693797506.380997] [agent289:3924149:0]        ib_device.c:1252 UCX  ERROR ibv_create_ah(dlid=49152 sl=0 port=1 src_path_bits=0 dgid=::ffff:192.168.1.115 sgid index=5 traffic class=106) on mlx5 0 failed: Connection timed out 
+[1693797506.380997] [agent289:3924149:0]        ib_device.c:1252 UCX  ERROR ibv_create_ah(dlid=49152 sl=0 port=1 src_path_bits=0 dgid=::ffff:192.168.1.115 sgid index=5 traffic class=106) on mlx5 0 failed: Connection timed out
 [1693797506.384196] [agent276:1958414:0]        ib_device.c:1252 UCX  ERROR ibv_create_ah(dlid=49152 sl=0 port=1 src_path_bits=0 dgid=::ffff:192.168.1.62 sgid_index=5 traffic_class=106) on mlx5_0 failed: Connection timed out
 ```
 
@@ -1323,7 +1323,7 @@ pml_ucx.c:384  Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 多节点运行MPI作业，作业无法正常运行，返回如下报错信息：
 
 ```
-[1703209660.081479] [node167:2042308:0]           sock.c:272 UCX ERROR connect(fd=37, dest_addr=66.66.66.168:49703) failed: Connection timed out  
+[1703209660.081479] [node167:2042308:0]           sock.c:272 UCX ERROR connect(fd=37, dest_addr=66.66.66.168:49703) failed: Connection timed out
 [node167:2042308] pml_ucx.c:426  Error: ucp_ep_create(proc=0) failed: Destination is unreachable
 ```
 
@@ -1333,12 +1333,12 @@ pml_ucx.c:384  Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 -   如果使用RoCE网络，可能是RoCE网络没有配置，网口没有指定IP地址，通过**show_gids**命令检查发现RoCE网口没有配置IP地址。
 
     ```
-    DEV	PORT	INDEX	GID	                                IPv4	        VeR	DEV 
-    ---     ----    -----   ---                                     ------------    ---     --- 
-    mlx5_0  1       0       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b8                 v1      enplsOfOnp0 
-    mlx5_0  1       1       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b8	                v2      enp1s0fOnp0 
-    mlx5_1  1       0       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b9	                v1      enp1s0f1npl 
-    mlx5_1	1       1       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b9	                v2      enp1s0f1npl 
+    DEV	PORT	INDEX	GID	                                IPv4	        VeR	DEV
+    ---     ----    -----   ---                                     ------------    ---     ---
+    mlx5_0  1       0       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b8                 v1      enplsOfOnp0
+    mlx5_0  1       1       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b8	                v2      enp1s0fOnp0
+    mlx5_1  1       0       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b9	                v1      enp1s0f1npl
+    mlx5_1	1       1       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b9	                v2      enp1s0f1npl
     n gids found=4
     ```
 
@@ -1348,12 +1348,12 @@ pml_ucx.c:384  Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 -   配置RoCE网络。
 
     ```
-    DEV	PORT	INDEX	GID	                                IPv4	        VeR	DEV 
-    ---     ----    -----   ---                                     ------------    ---     --- 
-    mlx5_0  1       0       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b8                 v1      enplsOfOnp0 
-    mlx5_0  1       1       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b8	                v2      enp1s0fOnp0 
-    mlx5_1  1       0       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b9 xx.xx.xx.xxx    v1      enp1s0f1npl 
-    mlx5_1  1       1       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b9 xx.xx.xx.xxx    v2      enp1s0f1npl 
+    DEV	PORT	INDEX	GID	                                IPv4	        VeR	DEV
+    ---     ----    -----   ---                                     ------------    ---     ---
+    mlx5_0  1       0       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b8                 v1      enplsOfOnp0
+    mlx5_0  1       1       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b8	                v2      enp1s0fOnp0
+    mlx5_1  1       0       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b9 xx.xx.xx.xxx    v1      enp1s0f1npl
+    mlx5_1  1       1       fe80:0000:0000:0000:0ac0:ebff:fe8c:23b9 xx.xx.xx.xxx    v2      enp1s0f1npl
     n gids found=4
     ```
 
@@ -1388,43 +1388,43 @@ UCP request timeout! request tag *** local proc: *** peer proc: *** peer hostnam
 
 ```
 [arm-129:435170:0:435170]       ud_ep.c:262  Fatal: UD endpoint 0x6c29690 to <no debug data>: unhandled timeout error 
-==== backtrace (tid: 435170) ==== 
- 0  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(ucs_handle_error+0x250) [0x4000237b3630] 
- 1  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(ucs_fatal_error_message+0xd0) [0x4000237b0940] 
- 2  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x1fa08) [0x4000237b0a08] 
- 3  /workspace/cw/ccsuite/hmpi/install/hucx/lib/ucx/libuct_ib.so.0(+0x475a8) [0x4000238795a8] 
- 4  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x18d10) [0x4000237a9d10] 
- 5  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucp.so.0(ucp_worker_progress+0x60) [0x4000236f47b0] 
- 6  /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libopen-pal.so.40(opal_progress+0x38) [0x4000223cbef8] 
- 7  /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libmpi.so.40(ompi_mpi_init+0xc78) [0x4000220be608] 
- 8  /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libmpi.so.40(MPI_Init+0x64) [0x400022066404] 
- 9  /workspace/cw/cwScript/mpijob/bcast_sleep_accurate() [0x400a6c] 
-10  /usr/lib64/libc.so.6(+0x2afbc) [0x400022146fbc] 
-11  /usr/lib64/libc.so.6(__libc_start_main+0x94) [0x400022147094] 
-12  /workspace/cw/cwScript/mpijob/bcast_sleep_accurate() [0x400930] 
-================================= 
-[arm-129:435170] *** Process received signal *** 
-[arm-129:435170] Signal: Aborted (6) 
-[arm-129:435170] Signal code:  (-6) 
-[arm-129:435170] [ 0] linux-vdso.so.1(__kernel_rt_sigreturn+0x0)[0x400021fd393c] 
-[arm-129:435170] [ 1] /usr/lib64/libc.so.6(+0x80e78)[0x40002219ce78] 
-[arm-129:435170] [ 2] /usr/lib64/libc.so.6(raise+0x1c)[0x400022158cfc] 
-[arm-129:435170] [ 3] /usr/lib64/libc.so.6(abort+0xe0)[0x400022146d2c] 
-[arm-129:435170] [ 4] /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x1f944)[0x4000237b0944] 
-[arm-129:435170] [ 5] /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x1fa08)[0x4000237b0a08] 
-[arm-129:435170] [ 6] /workspace/cw/ccsuite/hmpi/install/hucx/lib/ucx/libuct_ib.so.0(+0x475a8)[0x4000238795a8] 
-[arm-129:435170] [ 7] /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x18d10)[0x4000237a9d10] 
-[arm-129:435170] [ 8] /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucp.so.0(ucp_worker_progress+0x60)[0x4000236f47b0] 
-[arm-129:435170] [ 9] /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libopen-pal.so.40(opal_progress+0x38)[0x4000223cbef8] 
-[arm-129:435170] [10] /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libmpi.so.40(ompi_mpi_init+0xc78)[0x4000220be608] 
-[arm-129:435170] [11] /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libmpi.so.40(MPI_Init+0x64)[0x400022066404] 
-[arm-129:435170] [12] /workspace/cw/cwScript/mpijob/bcast_sleep_accurate[0x400a6c] 
-[arm-129:435170] [13] /usr/lib64/libc.so.6(+0x2afbc)[0x400022146fbc] 
-[arm-129:435170] [14] /usr/lib64/libc.so.6(__libc_start_main+0x94)[0x400022147094] 
-[arm-129:435170] [15] /workspace/cw/cwScript/mpijob/bcast_sleep_accurate[0x400930] 
-[arm-129:435170] *** End of error message *** 
--------------------------------------------------------------------------- 
-mpirun noticed that process rank 5 with PID 435171 on node arm-129 exited on signal 6 (Aborted). 
+==== backtrace (tid: 435170) ====
+ 0  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(ucs_handle_error+0x250) [0x4000237b3630]
+ 1  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(ucs_fatal_error_message+0xd0) [0x4000237b0940]
+ 2  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x1fa08) [0x4000237b0a08]
+ 3  /workspace/cw/ccsuite/hmpi/install/hucx/lib/ucx/libuct_ib.so.0(+0x475a8) [0x4000238795a8]
+ 4  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x18d10) [0x4000237a9d10]
+ 5  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucp.so.0(ucp_worker_progress+0x60) [0x4000236f47b0]
+ 6  /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libopen-pal.so.40(opal_progress+0x38) [0x4000223cbef8]
+ 7  /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libmpi.so.40(ompi_mpi_init+0xc78) [0x4000220be608]
+ 8  /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libmpi.so.40(MPI_Init+0x64) [0x400022066404]
+ 9  /workspace/cw/cwScript/mpijob/bcast_sleep_accurate() [0x400a6c]
+10  /usr/lib64/libc.so.6(+0x2afbc) [0x400022146fbc]
+11  /usr/lib64/libc.so.6(__libc_start_main+0x94) [0x400022147094]
+12  /workspace/cw/cwScript/mpijob/bcast_sleep_accurate() [0x400930]
+=================================
+[arm-129:435170] *** Process received signal ***
+[arm-129:435170] Signal: Aborted (6)
+[arm-129:435170] Signal code:  (-6)
+[arm-129:435170] [ 0] linux-vdso.so.1(__kernel_rt_sigreturn+0x0)[0x400021fd393c]
+[arm-129:435170] [ 1] /usr/lib64/libc.so.6(+0x80e78)[0x40002219ce78]
+[arm-129:435170] [ 2] /usr/lib64/libc.so.6(raise+0x1c)[0x400022158cfc]
+[arm-129:435170] [ 3] /usr/lib64/libc.so.6(abort+0xe0)[0x400022146d2c]
+[arm-129:435170] [ 4] /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x1f944)[0x4000237b0944]
+[arm-129:435170] [ 5] /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x1fa08)[0x4000237b0a08]
+[arm-129:435170] [ 6] /workspace/cw/ccsuite/hmpi/install/hucx/lib/ucx/libuct_ib.so.0(+0x475a8)[0x4000238795a8]
+[arm-129:435170] [ 7] /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(+0x18d10)[0x4000237a9d10]
+[arm-129:435170] [ 8] /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucp.so.0(ucp_worker_progress+0x60)[0x4000236f47b0]
+[arm-129:435170] [ 9] /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libopen-pal.so.40(opal_progress+0x38)[0x4000223cbef8]
+[arm-129:435170] [10] /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libmpi.so.40(ompi_mpi_init+0xc78)[0x4000220be608]
+[arm-129:435170] [11] /workspace/cw/ccsuite/hmpi/install/hmpi/lib/libmpi.so.40(MPI_Init+0x64)[0x400022066404]
+[arm-129:435170] [12] /workspace/cw/cwScript/mpijob/bcast_sleep_accurate[0x400a6c]
+[arm-129:435170] [13] /usr/lib64/libc.so.6(+0x2afbc)[0x400022146fbc]
+[arm-129:435170] [14] /usr/lib64/libc.so.6(__libc_start_main+0x94)[0x400022147094]
+[arm-129:435170] [15] /workspace/cw/cwScript/mpijob/bcast_sleep_accurate[0x400930]
+[arm-129:435170] *** End of error message ***
+--------------------------------------------------------------------------
+mpirun noticed that process rank 5 with PID 435171 on node arm-129 exited on signal 6 (Aborted).
 --------------------------------------------------------------------------
 ```
 
@@ -1449,17 +1449,17 @@ mpirun noticed that process rank 5 with PID 435171 on node arm-129 exited on sig
 
 ```
 -------------------------------------------------------------------------- 
-WARNING: Open MPI tried to bind a process but failed.  This is a 
-warning only; your job will continue, though performance may 
-be degraded. 
+WARNING: Open MPI tried to bind a process but failed.  This is a
+warning only; your job will continue, though performance may
+be degraded.
  
-  Local host:        node175 
-  Application name:  /root/tqa/osu-micro-benchmarks-7.1-1/c/mpi/collective/blocking/osu_bcast 
-  Error message:     failed to bind memory 
-  Location:          rtc_hwloc.c:447 
+  Local host:        node175
+  Application name:  /root/tqa/osu-micro-benchmarks-7.1-1/c/mpi/collective/blocking/osu_bcast
+  Error message:     failed to bind memory
+  Location:          rtc_hwloc.c:447
  
 -------------------------------------------------------------------------- 
-[node175:06049] 63 more processes have sent help message help-orte-odls-default.txt / memory not bound 
+[node175:06049] 63 more processes have sent help message help-orte-odls-default.txt / memory not bound
 [node175:06049] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 ```
 
@@ -1468,25 +1468,25 @@ be degraded.
 节点上没有插满内存条，导致部分NUMA node没有绑定内存，可以通过**numactl --hardware**命令检查。
 
 ```
-available: 4 nodes (0-3) 
-node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 
-node 0 size: 31566 MB 
-node 0 free: 30548 MB 
-node 1 cpus: 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 
-node 1 size: 0 MB 
-node 1 free: 0 MB 
-node 2 cpus: 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 
-node 2 size: 31049 MB 
-node 2 free: 29424 MB 
-node 3 cpus: 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 
-node 3 size: 0 MB 
-node 3 free: 0 MB 
-node distances: 
-node   0   1   2   3  
-  0:  10  12  35  37  
-  1:  12  10  37  40  
-  2:  35  37  10  12  
-  3:  37  40  12  10 
+available: 4 nodes (0-3)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+node 0 size: 31566 MB
+node 0 free: 30548 MB
+node 1 cpus: 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63
+node 1 size: 0 MB
+node 1 free: 0 MB
+node 2 cpus: 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95
+node 2 size: 31049 MB
+node 2 free: 29424 MB
+node 3 cpus: 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127
+node 3 size: 0 MB
+node 3 free: 0 MB
+node distances:
+node   0   1   2   3
+  0:  10  12  35  37
+  1:  12  10  37  40
+  2:  35  37  10  12
+  3:  37  40  12  10
 ```
 
 其中node1和node2均没有绑定内存。
@@ -1507,11 +1507,11 @@ node   0   1   2   3
 **mpirun --allow-run-as-root --timeout 350 -np 1024  -N 128  --hostfile ~/hmpifile_2021/hostfile/hf8  -x UCX_TLS=tcp  -x UCG_PLANC_UCX_ALLGATHERV_ATTR=I:4 ~/hmpifile_2021/allgatherv/allgatherv**
 
 ```
-Authorized users only. All activities may be monitored and reported. 
-[hmpi03:04566] pml_ucx.c:428  Error: ucp_ep_create(proc=514) failed: Destination is unreachable 
-[hmpi03:04563] pml_ucx.c:428  Error: ucp_ep_create(proc=515) failed: Destination is unreachable 
-[1684893155.703980] [hmpi06:4797 :1]         tcp_cm.c:749  UCX  WARN  tcp_iface 0x3c6e6b10: connection establishment for socket fd 755 from <invalid address family> to 192.168.0.1:51311 was unsuccessful 
-[1684893155.703997] [hmpi06:4797 :1]         tcp_cm.c:749  UCX  WARN  tcp_iface 0x3c6e6b10: connection establishment for socket fd 755 from <invalid address family> to 192.168.0.1:51311 was unsuccessful 
+Authorized users only. All activities may be monitored and reported.
+[hmpi03:04566] pml_ucx.c:428  Error: ucp_ep_create(proc=514) failed: Destination is unreachable
+[hmpi03:04563] pml_ucx.c:428  Error: ucp_ep_create(proc=515) failed: Destination is unreachable
+[1684893155.703980] [hmpi06:4797 :1]         tcp_cm.c:749  UCX  WARN  tcp_iface 0x3c6e6b10: connection establishment for socket fd 755 from <invalid address family> to 192.168.0.1:51311 was unsuccessful
+[1684893155.703997] [hmpi06:4797 :1]         tcp_cm.c:749  UCX  WARN  tcp_iface 0x3c6e6b10: connection establishment for socket fd 755 from <invalid address family> to 192.168.0.1:51311 was unsuccessful
 [1684893256.847887] [hmpi05:11722:0]         tcp_cm.c:705  UCX  ERROR tcp_ep 0x86843a0: reached maximum number of connection retries (25)
 ```
 
@@ -1547,7 +1547,7 @@ Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影�
 
 -   若不指定“--bind-to”的值，Hyper MPI默认其值为“core”。这将导致rank进程绑定在物理核上，而不是逻辑核上。
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >“--bind-to”的取值中“core”和“hwthread”定义如下：
 >-   core：将rank进程绑定至物理核。
 >-   hwthread：将rank进程绑定至逻辑核。
@@ -1560,7 +1560,7 @@ Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影�
 
 **mpirun -np** _4_ **--bind-to hwthread** _osu_bcast_
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >若需要将rank进程按照逻辑核进行分布，则需要将“--bind-to”和“--map-by”的值均指定为“hwthread”，示例如下：
 >**mpirun -np** _4_ **--map-by hwthread** **--bind-to hwthread** _osu_bcast_
 
@@ -1621,7 +1621,7 @@ UCX WARN UCP version is incompatible, required:x.xx, actual:x.xx
 
 osu_alltoall默认的max_message_size为1MB，按单节点2p、进程数575计算，最少需要650GB，远远大于单节点16张32GB满插内存。
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >在上述计算中：
 >-   UM通信所需要的内存size_um约为4GB。
 >-   单节点满插实际可用内存为471GB。
@@ -1630,7 +1630,7 @@ osu_alltoall默认的max_message_size为1MB，按单节点2p、进程数575计�
 
 根据上述公式合理设置max_message_size。例如按最大16节点满核（每个节点的进程数576、内存500GB）计算，在指定-c参数时，建议设置"-m 16384"将max_message_size设置为16KB。
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >除了通过上述解决方案规避之外，还可以修改用例/应用源码，在调用MPI_Alltoall/MPI_Alltoallv/MPI_Alltoallw/MPI_Ialltoall/MPI_Ialltoallv/MPI_Ialltoallw接口时，将sbuf修改为MPI_IN_PLACE，以降低这些接口使用的内存规模。
 
 ### 运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes<a name="ZH-CN_TOPIC_0000002501373240"></a>
@@ -1721,7 +1721,7 @@ UCX ERROR Failed to create sdma_device[0] handle
 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：
 
 ```
-UCX ERROR Failed to create RC QP TX wr:256 sge:5 in1:64 resp:64 RX wr:0 sge:1 resp:64: Invalid argument failed: Invalid argument 
+UCX ERROR Failed to create RC QP TX wr:256 sge:5 in1:64 resp:64 RX wr:0 sge:1 resp:64: Invalid argument failed: Invalid argument
 UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 resp:0: Invalid argument failed: Invalid argument
 ```
 
@@ -1746,7 +1746,7 @@ max_sge:    2
 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：
 
 ```
-UCX ERROR Failed to create RC QP TX wr:256 sge:5 in1:64 resp:64 RX wr:0 sge:1 resp:64: No space left on device failed: No space left on device 
+UCX ERROR Failed to create RC QP TX wr:256 sge:5 in1:64 resp:64 RX wr:0 sge:1 resp:64: No space left on device failed: No space left on device
 UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 resp:0: No space left on device failed: No space left on device
 ```
 
@@ -1803,7 +1803,7 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 -   增大RC单次请求超时时间，可通过“UCX_RC_TIMEOUT”参数设置，默认为1s。
 -   增大RC超时的重传次数，可通过“UCX_RC_RETRY_COUNT”参数设置，默认为7次。
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >需结合网络实际延迟合理设置上述两个参数。
 >-   若参数设置过大，则会延迟网卡的故障检测，占用系统资源。
 >-   若参数设置过小，在某些场景（例如网络链路发生拥塞）下会导致网卡超时，应用不稳定，性能下降。
@@ -1837,10 +1837,10 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 
 运行集合通信需要的内存超出节点实际内存。下图给出了不同OSU版本部分集合通信占用内存的情况。
 
-**图 1**  不同OSU版本节点内占用内存分析<a name="fig132mcpsimp"></a>  
+**图 1**  不同OSU版本节点内占用内存分析<a name="fig132mcpsimp"></a>
 ![](figures/不同OSU版本节点内占用内存分析.png "不同OSU版本节点内占用内存分析")
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >-   PPN -- 每个节点的进程数。
 >-   np -- 总进程数。
 >-   max_msg_size -- 指定集合通信最大包长。
@@ -2059,7 +2059,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 - **[Hyper MPI 25.1.0.SPC001及以上版本命令参数](#ZH-CN_TOPIC_0000002533293147)**
 
-- **[Hyper MPI 25.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002501533100)**  
+- **[Hyper MPI 25.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002501533100)**
 
 - **[Hyper MPI 25.0.0及以上版本命令参数](#ZH-CN_TOPIC_0000002501373248)**
 
@@ -2106,7 +2106,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 本文介绍当前Hyper MPI 25.1.RC1及以上版本命令参数。
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >Hyper MPI 25.1.RC1及以上版本命令参数为在25.0.0及以上版本命令参数基础上新增的命令参数。
 
 使用Hyper MPI命令参数指定算法时，可以参考[算法地图](#ZH-CN_TOPIC_0000002501373246)了解具体参数值的含义。
@@ -2123,7 +2123,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 本文介绍当前Hyper MPI 25.0.0及以上版本命令参数。
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >Hyper MPI 25.0.0及以上版本命令参数为在2.4.3及以上版本命令参数基础上新增的命令参数。
 
 使用Hyper MPI命令参数指定算法时，可以参考[算法地图](#ZH-CN_TOPIC_0000002501373246)了解具体参数值的含义。
@@ -2187,7 +2187,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 本文介绍当前Hyper MPI 2.4.3及以上版本命令参数。
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >Hyper MPI 2.4.3及以上版本命令参数为在1.3.*及以上版本命令参数基础上新增的命令参数。
 
 使用Hyper MPI命令参数指定算法时，可以参考[算法地图](#ZH-CN_TOPIC_0000002501373246)了解具体参数值的含义。
