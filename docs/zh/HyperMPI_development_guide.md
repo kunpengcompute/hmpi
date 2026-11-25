@@ -826,7 +826,7 @@ Hyper MPI提交任务出现异常或者报错时，可通过“回退法”来�
 **mpirun -np 1025 --hostfile hf8 hmpifile_2021/allreduce/AllReduce**
 
 ```
--------------------------------------------------------------------------- 
+--------------------------------------------------------------------------
 There are not enough slots available in the system to satisfy the 1025
 slots that were requested by the application:
   
@@ -848,11 +848,11 @@ environment in which Open MPI processes are run:
      RM is present, Open MPI defaults to the number of processor cores
   
 In all the above cases, if you want Open MPI to default to the number
-of hardware threads instead of the number of processor cores, use the 
+of hardware threads instead of the number of processor cores, use the
 --use-hwthread-cpus option.
   
-Alternatively, you can use the --oversubscribe option to ignore the 
-number of available slots when deciding the number of processes to 
+Alternatively, you can use the --oversubscribe option to ignore the
+number of available slots when deciding the number of processes to
 launch.
 --------------------------------------------------------------------------
 ```
@@ -913,11 +913,11 @@ launch.
     ```
     [1632387881.405868] [arm-node88:57923:0]       mm_posix.c:194  UCX  ERROR shm_open(file_name=/ucx_shm_posix_23f3f65f flags=0xc2) failed: Permission denied
     [1632387881.405910] [arm-node88:57923:0]        uct_mem.c:132  UCX  ERROR failed to allocate 8447 bytes using md posix for mm_recv_fifo: Shared memory error
-    [1632387881.405917] [arm-node88:57923:0]       mm_iface.c:605  UCX  ERROR mm_iface failed to allocate receive FIFO 
+    [1632387881.405917] [arm-node88:57923:0]       mm_iface.c:605  UCX  ERROR mm_iface failed to allocate receive FIFO
     [arm-node88:57923] coll_ucx_component.c:360  Warning: Failed to create UCG worker, automatically select other available and highest priority collective component.
     [1632387881.411347] [arm-node88:57923:0]       mm_posix.c:194  UCX  ERROR shm_open(file_name=/ucx_shm_posix_6ae5143e flags=0xc2) failed: Permission denied
     [1632387881.411359] [arm-node88:57923:0]        uct_mem.c:132  UCX  ERROR failed to allocate 8447 bytes using md posix for mm_recv_fifo: Shared memory error
-    [1632387881.411366] [arm-node88:57923:0]       mm_iface.c:605  UCX ERROR mm_iface failed to allocate receive FIFO 
+    [1632387881.411366] [arm-node88:57923:0]       mm_iface.c:605  UCX ERROR mm_iface failed to allocate receive FIFO
     [arm-node88:57923] pml_ucx.c:274  Error: Failed to create UCP worker
     [arm-node88:57923] *** An error occurred in MPI_Allreduce
     [arm-node88:57923] *** reported by process [878510081,70368744177671]
@@ -1108,7 +1108,7 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
 
 ```
 ssh: Could not resolve hostname arm-node056: Name or service not known
--------------------------------------------------------------------------- 
+--------------------------------------------------------------------------
 ORTE was unable to reliably start one or more daemons.
 This usually is caused by:
   
@@ -1130,8 +1130,8 @@ This usually is caused by:
   lack of common network interfaces and/or no route found between
   them. Please check network connectivity (including firewalls
   and network routing requirements).
--------------------------------------------------------------------------- 
--------------------------------------------------------------------------- 
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
 ORTE does not know how to route a message to the specified daemon
 located on the indicated node:
   
@@ -1142,7 +1142,7 @@ This is usually an internal programming error that should be
 reported to the developers. In the meantime, a workaround may
 be to set the MCA param routed=direct on the command line or
 in your environment. We apologize for the problem.
--------------------------------------------------------------------------- 
+--------------------------------------------------------------------------
 [arm-node132:2640389] 5 more processes have sent help message help-errmgr-base.txt / no-path
 [arm-node132:2640389] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 ```
@@ -1387,7 +1387,7 @@ UCP request timeout! request tag *** local proc: *** peer proc: *** peer hostnam
 运行MPI作业时，报错如下：
 
 ```
-[arm-129:435170:0:435170]       ud_ep.c:262  Fatal: UD endpoint 0x6c29690 to <no debug data>: unhandled timeout error 
+[arm-129:435170:0:435170]       ud_ep.c:262  Fatal: UD endpoint 0x6c29690 to <no debug data>: unhandled timeout error
 ==== backtrace (tid: 435170) ====
  0  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(ucs_handle_error+0x250) [0x4000237b3630]
  1  /workspace/cw/ccsuite/hmpi/install/hucx/lib/libucs.so.0(ucs_fatal_error_message+0xd0) [0x4000237b0940]
@@ -1448,7 +1448,7 @@ mpirun noticed that process rank 5 with PID 435171 on node arm-129 exited on sig
 在单节点或者多节点运行MPI作业，指定-bind-to core，报错“failed to bind memory”。
 
 ```
--------------------------------------------------------------------------- 
+--------------------------------------------------------------------------
 WARNING: Open MPI tried to bind a process but failed.  This is a
 warning only; your job will continue, though performance may
 be degraded.
@@ -1458,7 +1458,7 @@ be degraded.
   Error message:     failed to bind memory
   Location:          rtc_hwloc.c:447
  
--------------------------------------------------------------------------- 
+--------------------------------------------------------------------------
 [node175:06049] 63 more processes have sent help message help-orte-odls-default.txt / memory not bound
 [node175:06049] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 ```
