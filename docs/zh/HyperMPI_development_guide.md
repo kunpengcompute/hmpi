@@ -829,16 +829,16 @@ Hyper MPI提交任务出现异常或者报错时，可通过“回退法”来�
 --------------------------------------------------------------------------
 There are not enough slots available in the system to satisfy the 1025
 slots that were requested by the application:
-  
+
   hmpifile_2021/allreduce/AllReduce
-  
+
 Either request fewer slots for your application, or make more slots
 available for use.
-  
+
 A "slot" is the Open MPI term for an allocatable unit where we can
 launch a process.  The number of slots available are defined by the
 environment in which Open MPI processes are run:
-  
+
   1. Hostfile, via "slots=N" clauses (N defaults to number of
      processor cores if not provided)
   2. The --host command line parameter, via a ":N" suffix on the
@@ -846,11 +846,11 @@ environment in which Open MPI processes are run:
   3. Resource manager (e.g., SLURM, PBS/Torque, LSF, etc.)
   4. If none of a hostfile, the --host command line parameter, or an
      RM is present, Open MPI defaults to the number of processor cores
-  
+
 In all the above cases, if you want Open MPI to default to the number
 of hardware threads instead of the number of processor cores, use the
 --use-hwthread-cpus option.
-  
+
 Alternatively, you can use the --oversubscribe option to ignore the
 number of available slots when deciding the number of processes to
 launch.
@@ -1111,21 +1111,21 @@ ssh: Could not resolve hostname arm-node056: Name or service not known
 --------------------------------------------------------------------------
 ORTE was unable to reliably start one or more daemons.
 This usually is caused by:
-  
+
 * not finding the required libraries and/or binaries on
   one or more nodes. Please check your PATH and LD_LIBRARY_PATH
   settings, or configure OMPI with --enable-orterun-prefix-by-default
-  
+
 * lack of authority to execute on one or more specified nodes.
   Please verify your allocation and authorities.
-  
+
 * the inability to write startup files into /tmp (--tmpdir/orte_tmpdir_base).
   Please check with your sys admin to determine the correct location to use.
-  
+
 * compilation of the orted with dynamic libraries when static are required
   (e.g., on Cray). Please check your configure cmd line and consider using
   one of the contrib/platform definitions for your system type.
-  
+
 * an inability to create a connection back to mpirun due to a
   lack of common network interfaces and/or no route found between
   them. Please check network connectivity (including firewalls
@@ -1134,10 +1134,10 @@ This usually is caused by:
 --------------------------------------------------------------------------
 ORTE does not know how to route a message to the specified daemon
 located on the indicated node:
-  
+
   my node: arm-node056
   target node: arm-node011
-  
+
 This is usually an internal programming error that should be
 reported to the developers. In the meantime, a workaround may
 be to set the MCA param routed=direct on the command line or
@@ -1452,12 +1452,12 @@ mpirun noticed that process rank 5 with PID 435171 on node arm-129 exited on sig
 WARNING: Open MPI tried to bind a process but failed.  This is a
 warning only; your job will continue, though performance may
 be degraded.
- 
+
   Local host:        node175
   Application name:  /root/tqa/osu-micro-benchmarks-7.1-1/c/mpi/collective/blocking/osu_bcast
   Error message:     failed to bind memory
   Location:          rtc_hwloc.c:447
- 
+
 --------------------------------------------------------------------------
 [node175:06049] 63 more processes have sent help message help-orte-odls-default.txt / memory not bound
 [node175:06049] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
