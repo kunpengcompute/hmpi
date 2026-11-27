@@ -1489,7 +1489,7 @@ node   0   1   2   3
   3:  37  40  12  10
 ```
 
-其中node1和node2均没有绑定内存。
+其中node1和node3均没有绑定内存。
 
 **恢复步骤<a name="title4242mcpsimp"></a>**
 
@@ -2229,7 +2229,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |-x UCG_PLANC_UCX_REDUCE_KNTREE_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：2|可选参数，Allreduce算法的算法序号为2、3、5、6、7和8时的参数。示例：**-x UCG_PLANC_UCX_REDUCE_KNTREE_DEGREE=2**|
 |-x UCG_PLANC_UCX_SCATTERV_KNTREE_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：2|可选参数，Scatterv算法的算法序号为2时的参数。示例：**-x UCG_PLANC_UCX_SCATTERV_KNTREE_DEGREE=2**|
 |-x UCG_PLANC_UCX_SCATTERV_MIN_SEND_BATCH=|取值类型：int取值范围：任意自然数默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv算法的算法序号为1时，发送批处理模式的最小边界值。示例：**-x UCG_PLANC_UCX_SCATTERV_MIN_SEND_BATCH=1**|
-|-x UCG_PLANC_UCX_SCATTERV_MAX_SEND_BATCH=|取值类型：int取值范围：任意自然数默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv算法的算法序号为1时，发送批处理模式的最大边界值。示例：**-x UCG_PLANC_UCX_SCATTERV_MIN_SEND_BATCH=1**|
+|-x UCG_PLANC_UCX_SCATTERV_MAX_SEND_BATCH=|取值类型：int取值范围：任意自然数默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv算法的算法序号为1时，发送批处理模式的最大边界值。示例：**-x UCG_PLANC_UCX_SCATTERV_MAX_SEND_BATCH=1**|
 |-x UCG_PLANC_UCX_NPOLLS=|取值类型：int取值范围：任意自然数默认值：3|可选参数，P2P请求测试UCP进度轮询周期数。示例：**-x UCG_PLANC_UCX_NPOLLS=3**在涉及原子操作的单边请求（例如osu的benchmark：osu_get_acc_latency/osu_acc_latency）场景中，可通过减小该值（例如设置为0），提高性能。|
 |-x UCG_PLANC_UCX_USE_OOB=|取值类型：string取值范围：y或yes：强制开启n或no：关闭默认值：yes|可选参数，复用ompi pml ucx链路。示例：**-x UCG_PLANC_UCX_USE_OOB=yes**|
 |-x UCG_USE_MT_MUTEX=|取值类型：string取值范围：y：使用mutex锁n：使用spinlock锁默认值：n|可选参数，在UCG中支持多线程的锁的实现方式。示例：**-x UCG_USE_MT_MUTEX=n**|
