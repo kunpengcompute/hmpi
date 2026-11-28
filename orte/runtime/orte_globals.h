@@ -59,7 +59,6 @@
 #include "orte/util/error_strings.h"
 #include "orte/runtime/runtime.h"
 
-
 BEGIN_C_DECLS
 
 ORTE_DECLSPEC extern int orte_debug_verbosity;  /* instantiated in orte/runtime/orte_init.c */
@@ -86,7 +85,6 @@ ORTE_DECLSPEC extern int orte_coll_conduit;
  * be NULL if !orte_proc_is_bound)
  */
 OPAL_DECLSPEC extern hwloc_cpuset_t orte_proc_applied_binding;  /* instantiated in orte/runtime/orte_init.c */
-
 
 /* Shortcut for some commonly used names */
 #define ORTE_NAME_WILDCARD      (&orte_name_wildcard)
@@ -151,6 +149,7 @@ ORTE_DECLSPEC extern int orte_clean_output;
 
 /* define the default length of nodename and nodelist about donau */
 #define DONAU_MAX_NODENAME_LENGTH 63
+#define DONAU_MAX_NODENAME_LENGTH_MINUS_1 (DONAU_MAX_NODENAME_LENGTH - 1)
 #define DONAU_MAX_NODELIST_LENGTH 36000
 
 /**
