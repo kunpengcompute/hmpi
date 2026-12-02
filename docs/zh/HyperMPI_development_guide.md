@@ -1,25 +1,5 @@
 # Hyper MPI 开发指南<a name="ZH-CN_TOPIC_0000001928382709"></a>
 
-- **[产品描述](#ZH-CN_TOPIC_0000002533293109)**
-
-- **[操作指南](#ZH-CN_TOPIC_0000002501373216)**
-
-- **[FAQ](#ZH-CN_TOPIC_0000002533293127)**
-
-- **[算法地图](#ZH-CN_TOPIC_0000002501373246)**
-
-- **[命令参数](#ZH-CN_TOPIC_0000002533333099)**
-
-- **[术语&缩略语](#ZH-CN_TOPIC_0000002501373250)**
-
-## 产品描述<a name="ZH-CN_TOPIC_0000002533293109"></a>
-
-- **[产品介绍](#ZH-CN_TOPIC_0000002501533062)**
-
-- **[软件架构](#ZH-CN_TOPIC_0000002501373210)**
-
-- **[关键特性](#ZH-CN_TOPIC_0000002533333063)**
-
 ### 产品介绍<a name="ZH-CN_TOPIC_0000002501533062"></a>
 
 **概念介绍<a name="title3293mcpsimp"></a>**
@@ -128,16 +108,6 @@ Hyper MPI针对Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv、
     Hyper MPI开源版本安装后，可以将Hyper MPI闭源组件安装到开源Hyper MPI安装目录进行闭源特性使能，无需重新编译安装Hyper MPI开源版本，Hyper MPI闭源组件提供进一步的优化特性。
 
 ## 操作指南<a name="ZH-CN_TOPIC_0000002501373216"></a>
-
-- **[提交MPI作业](#ZH-CN_TOPIC_0000002533333069)**
-
-- **[运行MPI作业](#ZH-CN_TOPIC_0000002501533070)**
-
-- **[集合操作算法选择说明](#ZH-CN_TOPIC_0000002501373218)**
-
-- **[KuComm使用说明](#ZH-CN_TOPIC_0000002501373220)**
-
-- **[命令说明及示例](#ZH-CN_TOPIC_0000002533333073)**
 
 ### 提交MPI作业<a name="ZH-CN_TOPIC_0000002533333069"></a>
 
@@ -280,12 +250,6 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
 
 ### 集合操作算法选择说明<a name="ZH-CN_TOPIC_0000002501373218"></a>
-
-- **[指定算法说明](#ZH-CN_TOPIC_0000002533333071)**
-
-- **[推荐命令](#ZH-CN_TOPIC_0000002533293119)**
-
-- **[特性支持与功能回退说明](#ZH-CN_TOPIC_0000002501533072)**
 
 #### 指定算法说明<a name="ZH-CN_TOPIC_0000002533333071"></a>
 
@@ -555,27 +519,35 @@ Hyper MPI在HMPI层集合通信coll框架下新增KuComm分层拓扑组件，提
 - 当前KuComm组件仅支持多节点进程分布均匀的场景调用Bcast和Alltoall接口，否则会自动回退到Hyper MPI原有的Bcast和Alltoall接口。
 - 当前KuComm组件暂不支持单节点Alltoall接口的调用，会自动回退到Hyper MPI原有的Alltoall接口。
 
+### KuRMCL使用说明<a name="ZH-CN_TOPIC_0000002771195762"></a>
+
+Hyper MPI在HMPI层集合通信coll框架中的UCG组件下新增KuRMCL组件，提供Neighbor_Alltoallw_init的通信接口，该通信接口目前实现linear算法。
+
+**组件使能方式<a name="section977642485011"></a>**
+
+KuRMCL集成在UCG组件中，故通过--mca coll_ucg_priority 100将ucg组件的优先级设为100（高于其它所有集合通信组件的默认优先级）以使能ucg。再通过-x UCG_PLANC=ucx,kurmcl使能KuRMCL组件。若使能ucg且使能KuRMCL后欲使用ucg中其它Neighbor_Alltoallw算法，可通过修改算法的优先级score达成（本算法默认优先级为20），如令-x UCG_PLANC_KURMCL_NEIGHBOR_ALLTOALLW_ATTR=I:1S:0可将KuRMCL中算法优先级设为0，再将拟使能算法的优先级设为任意正数即可。
+
+**命令示例<a name="section1775593811506"></a>**
+
+以4节点，每节点4进程为例。
+
+-   使能ucg前：
+
+    mpirun -np 16 -N 4 --hostfile hf4 --mca coll ^ucg -x UCX\_TLS=sm,rc
+
+-   使能ucg但不使能KuRMCL：
+
+    mpirun -np 16 -N 4 --hostfile hf4  **--mca coll_ucg_priority 100**  -x UCX\_TLS=sm,rc
+
+-   使能ucg且使用KuRMCL中Neighbor_Alltoallw_init算法：
+
+    mpirun -np 16 -N 4 --hostfile hf4  **--mca coll_ucg_priority 100** **-x UCG_PLANC=ucx,kurmcl**  -x UCX_TLS=sm,rc
+
+-   使能ucg、KuRMCL但不使用KuRMCL中Neighbor_Alltoallw_init算法，此处默认存在优先级为正数的ucg中其它Neighbor_Alltoallw_init算法：
+
+    mpirun -np 16 -N 4 --hostfile hf4  **--mca coll\_ucg\_priority 100** **-x UCG\_PLANC=ucx,kurmcl**  -x UCG_PLANC_KURMCL_NEIGHBOR_ALLTOALLW_ATTR=I:1S:0 -x UCX_TLS=sm,rc
+    
 ### 命令说明及示例<a name="ZH-CN_TOPIC_0000002533333073"></a>
-
-- **[传输模式选择说明](#ZH-CN_TOPIC_0000002533293121)**
-
-- **[进程分布](#ZH-CN_TOPIC_0000002501533074)**
-
-- **[关闭OOB功能](#ZH-CN_TOPIC_0000002533333075)**
-
-- **[多网络平面场景使用说明](#ZH-CN_TOPIC_0000002533293123)**
-
-- **[HUCX RC多网口容错](#ZH-CN_TOPIC_0000002501533076)**
-
-- **[启动时延优化](#ZH-CN_TOPIC_0000002501373224)**
-
-- **[命令示例](#ZH-CN_TOPIC_0000002533333077)**
-
-- **[SDMA使用场景说明](#ZH-CN_TOPIC_0000002533293125)**
-
-- **[Stars使用场景说明](#ZH-CN_TOPIC_0000002501533078)**
-
-- **[MPI超时日志分析脚本使用说明](#ZH-CN_TOPIC_0000002501373226)**
 
 #### 传输模式选择说明<a name="ZH-CN_TOPIC_0000002533293121"></a>
 
@@ -731,70 +703,60 @@ HMPI提供了各类卡住问题的超时日志打印来辅助增强定位的能�
 ```
 mpi_logparser.py -f output.log
 ```
+### 修改 MPI 的默认行为（可选）<a name="ZH-CN_TOPIC_0000002810630165"></a>
+
+用户**如果需要修改 HMPI 的默认行为，**可以修改  **hmpi目录**下的  **etc/openmpi-mca-params.conf**  文件，并在**hucx**目录下**新增** **etc/ucx.conf**  文件。
+
+以修改HMPI组件bisheng的release版本为例，设  _/path/to_  为  **HPCKit**  的安装目录，具体操作可参考如下步骤。
+
+1.  修改 MPI 配置文件。
+    1.  打开  _/path/to/_HPCKit/latest/hmpi/bisheng/release/**hmpi/etc/openmpi-mca-params.conf**  文件。
+
+        ```
+        cd /path/to/HPCKit/latest/hmpi/bisheng/release/hmpi/etc
+        vim openmpi-mca-params.conf
+        ```
+
+    2.  把  **65**  行的  **hwloc\_base\_binding\_policy**  的值从  **core**  改为  **numa，**修改默认绑核策略为numa。
+
+        ```
+        hwloc_base_binding_policy = numa
+        ```
+
+    3.  添加新的一行   **io = romio321**，在MPI-IO场景下，默认使用romio321组件。
+
+        ```
+        io = romio321
+        ```
+
+2.  新增 UCX 配置文件。
+    1.  在  _/path/to/_**HPCKit/latest/hmpi/bisheng/release/hucx**目录下创建名为  **etc**  的新目录并创建名为 ucx.conf 的文件。
+
+        ```
+        mkdir -p "/path/to/HPCKit/latest/hmpi/bisheng/release/hucx/etc"
+        vim /path/to/HPCKit/latest/hmpi/bisheng/release/hucx/etc/ucx.conf
+        ```
+
+    2.  添加 UCX\_RC\_VERBS\_ROCE\_LOCAL\_SUBNET=y，在多网络平面下，RC 传输使用 RoCE 本地子网。
+
+        ```
+        UCX_RC_VERBS_ROCE_LOCAL_SUBNET=y
+        ```
+
+    3.  添加 UCX\_UD\_VERBS\_ROCE\_LOCAL\_SUBNET=y，在多网络平面下，UD 传输使用 RoCE 本地子网。
+
+        ```
+        UCX_UD_VERBS_ROCE_LOCAL_SUBNET=y
+        ```
+
+    4.  添加 UCX\_WARN\_UNUSED\_ENV\_VARS=n，关闭UCX告警。
+
+        ```
+        UCX_WARN_UNUSED_ENV_VARS=n
+        ```
+
 
 ## FAQ<a name="ZH-CN_TOPIC_0000002533293127"></a>
-
-- **[故障处理流程](#ZH-CN_TOPIC_0000002501533080)**
-
-- **[作业进程数过大，报错：There are not enough slots available...](#ZH-CN_TOPIC_0000002533333081)**
-
-- **[多节点运行mpirun时异常](#ZH-CN_TOPIC_0000002501533082)**
-
-- **[多节点运行mpirun时报某个文件无法找到或打开](#ZH-CN_TOPIC_0000002501373230)**
-
-- **[运行MPI作业提示网络设备内存无法分配](#ZH-CN_TOPIC_0000002533333083)**
-
-- **[指定网卡名称错误，报错：network device '***' is not available](#ZH-CN_TOPIC_0000002533293131)**
-
-- **[指定网络类型错误，提示指定的网络类型不可用](#ZH-CN_TOPIC_0000002501533084)**
-
-- **[指定主机名错误，报错：Name or service not known](#ZH-CN_TOPIC_0000002501373232)**
-
-- **[通信过程建链报错：ucp_ep_create(...)failed：Destination is unreachable](#ZH-CN_TOPIC_0000002533333085)**
-
-- **[在-x UCX_IB_GID_INDEX命令中指定GID后报错](#ZH-CN_TOPIC_0000002533293133)**
-
-- **[找不到ARP表项引起的超时报错：ibv_create_ah...failed: Connection timed out](#ZH-CN_TOPIC_0000002501533086)**
-
-- **[由于网卡配置不当引起的超时报错：connect... failed：Connection timed out](#ZH-CN_TOPIC_0000002501373234)**
-
-- **[由于丢包等网络问题造成的UCP request timeout超时报错](#ZH-CN_TOPIC_0000002533333087)**
-
-- **[由于丢包等网络原因引起的UD超时报错：UD endpoint ...... unhandled timeout error](#ZH-CN_TOPIC_0000002533293135)**
-
-- **[运行报错failed to bind memory，但应用仍可以正常结束](#ZH-CN_TOPIC_0000002501533088)**
-
-- **[Allgatherv算法4指定TCP传输，np大规格执行报错](#ZH-CN_TOPIC_0000002533293137)**
-
-- **[Allreduce算法8精度问题导致多次执行结果不一致](#ZH-CN_TOPIC_0000002501533090)**
-
-- **[超线程环境中rank进程未绑定至逻辑核上](#ZH-CN_TOPIC_0000002501373238)**
-
-- **[UCX版本不匹配告警](#ZH-CN_TOPIC_0000002533333091)**
-
-- **[UCP请求超时](#ZH-CN_TOPIC_0000002533293139)**
-
-- **[运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时出现内存耗尽问题](#ZH-CN_TOPIC_0000002501533092)**
-
-- **[运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes](#ZH-CN_TOPIC_0000002501373240)**
-
-- **[环境open files值较大时导致Hyper MPI启动慢](#ZH-CN_TOPIC_0000002533333093)**
-
-- **[UCX使用SDMA时，报错：UCX ERROR Failed to create sdma_device[0] handle](#ZH-CN_TOPIC_0000002533293141)**
-
-- **[运行MPI作业，指定传输协议为RC或者UD时创建qp报错：Invalid argument](#ZH-CN_TOPIC_0000002501533094)**
-
-- **[运行MPI作业，指定传输协议为RC或者UD时创建qp报错：No space left on device](#ZH-CN_TOPIC_0000002501373242)**
-
-- **[运行MPI作业，并启用Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：ibv_wr_complete fail, ret 12](#ZH-CN_TOPIC_0000002533333095)**
-
-- **[运行MPI作业，网卡驱动报错：transport retry counter exceeded](#ZH-CN_TOPIC_0000002533293143)**
-
-- **[管理、计算网卡都使用板载网卡并安装RDMA驱动，跑多节点OSU集合通信测试不指定网卡报错](#ZH-CN_TOPIC_0000002501533096)**
-
-- **[满核运行集合通信(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)节点卡住挂死](#ZH-CN_TOPIC_0000002501373244)**
-
-- **[在MPI线程中使用fork方法新建线程，导致运行时报错](#ZH-CN_TOPIC_0000002533333097)**
 
 ### 故障处理流程<a name="ZH-CN_TOPIC_0000002501533080"></a>
 
@@ -2052,22 +2014,6 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 ## 命令参数<a name="ZH-CN_TOPIC_0000002533333099"></a>
 
 本文介绍当前Hyper MPI不同版本间所有的命令参数及其生效规则。
-
-- **[Hyper MPI 26.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002512187518)**
-
-- **[Hyper MPI 25.2.1及以上版本命令参数](#ZH-CN_TOPIC_0000002546011807)**
-
-- **[Hyper MPI 25.1.0.SPC001及以上版本命令参数](#ZH-CN_TOPIC_0000002533293147)**
-
-- **[Hyper MPI 25.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002501533100)**
-
-- **[Hyper MPI 25.0.0及以上版本命令参数](#ZH-CN_TOPIC_0000002501373248)**
-
-- **[Hyper MPI 2.4.3及以上版本命令参数](#ZH-CN_TOPIC_0000002533333101)**
-
-- **[Hyper MPI 1.3.*及以上版本命令参数](#ZH-CN_TOPIC_0000002533293149)**
-
-- **[Hyper MPI 1.2.*及以下版本命令参数](#ZH-CN_TOPIC_0000002501533102)**
 
 ### Hyper MPI 26.1.RC1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002512187518"></a>
 
