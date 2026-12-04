@@ -83,7 +83,7 @@ Hyper MPI的软件架构中各模块说明如[表1](#_d1e365)所示。
 
 ### 关键特性<a name="ZH-CN_TOPIC_0000002533333063"></a>
 
-Hyper MPI针对Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv、Gather、Scatterv、reduce_scatter和reduce_scatter_block的阻塞与非阻塞接口这七种集合操作，进行了算法和拓扑感知层面的优化，达到特定集合通信小包情形下的极致性能。相较于其他MPI，Hyper MPI具有以下关键特性：
+Hyper MPI针对Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv、Gather、Scatterv、reduce_scatter和reduce_scatter_block的阻塞与非阻塞接口这十种集合操作，进行了算法和拓扑感知层面的优化，达到特定集合通信小包情形下的极致性能。相较于其他MPI，Hyper MPI具有以下关键特性：
 
 - 新增UCG模块
 
@@ -533,11 +533,11 @@ KuRMCL集成在UCG组件中，故通过--mca coll_ucg_priority 100将ucg组件�
 
 -   使能ucg前：
 
-    mpirun -np 16 -N 4 --hostfile hf4 --mca coll ^ucg -x UCX\_TLS=sm,rc
+    mpirun -np 16 -N 4 --hostfile hf4 --mca coll ^ucg -x UCX_TLS=sm,rc
 
 -   使能ucg但不使能KuRMCL：
 
-    mpirun -np 16 -N 4 --hostfile hf4  **--mca coll_ucg_priority 100**  -x UCX\_TLS=sm,rc
+    mpirun -np 16 -N 4 --hostfile hf4  **--mca coll_ucg_priority 100**  -x UCX_TLS=sm,rc
 
 -   使能ucg且使用KuRMCL中Neighbor_Alltoallw_init算法：
 
@@ -716,7 +716,7 @@ mpi_logparser.py -f output.log
         vim openmpi-mca-params.conf
         ```
 
-    2.  把  **65**  行的  **hwloc\_base\_binding\_policy**  的值从  **core**  改为  **numa，**修改默认绑核策略为numa。
+    2.  把  **65**  行的  **hwloc_base_binding_policy**  的值从  **core**  改为  **numa，**修改默认绑核策略为numa。
 
         ```
         hwloc_base_binding_policy = numa
@@ -736,19 +736,19 @@ mpi_logparser.py -f output.log
         vim /path/to/HPCKit/latest/hmpi/bisheng/release/hucx/etc/ucx.conf
         ```
 
-    2.  添加 UCX\_RC\_VERBS\_ROCE\_LOCAL\_SUBNET=y，在多网络平面下，RC 传输使用 RoCE 本地子网。
+    2.  添加 UCX_RC_VERBS_ROCE_LOCAL_SUBNET=y，在多网络平面下，RC 传输使用 RoCE 本地子网。
 
         ```
         UCX_RC_VERBS_ROCE_LOCAL_SUBNET=y
         ```
 
-    3.  添加 UCX\_UD\_VERBS\_ROCE\_LOCAL\_SUBNET=y，在多网络平面下，UD 传输使用 RoCE 本地子网。
+    3.  添加 UCX_UD_VERBS_ROCE_LOCAL_SUBNET=y，在多网络平面下，UD 传输使用 RoCE 本地子网。
 
         ```
         UCX_UD_VERBS_ROCE_LOCAL_SUBNET=y
         ```
 
-    4.  添加 UCX\_WARN\_UNUSED\_ENV\_VARS=n，关闭UCX告警。
+    4.  添加 UCX_WARN_UNUSED_ENV_VARS=n，关闭UCX告警。
 
         ```
         UCX_WARN_UNUSED_ENV_VARS=n
@@ -1834,7 +1834,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 **现象描述<a name="zh-cn_topic_0000002533333097_title6533mcpsimp"></a>**
 
-在部分驱动上使用MPI运行osu\_alltoall等用例时会有创建QP报错。报错信息参考：
+在部分驱动上使用MPI运行osu_alltoall等用例时会有创建QP报错。报错信息参考：
 
 ```
 [1796111446.577552] [node-191:371476:0]      ib_mlx5_dv.c:424  UCX  ERROR   mlx5dv_devx_obj_create(QP) failed on mlx5_0, syndrome 0x19c6d6: Remote I/O error
@@ -1848,7 +1848,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 可以通过增加参数来规避。
 
-**-x UCX\_MAX\_RNDV\_RAILS=1**
+**-x UCX_MAX_RNDV_RAILS=1**
 
 ## 算法地图<a name="ZH-CN_TOPIC_0000002501373246"></a>
 
@@ -2036,9 +2036,9 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 ### Hyper MPI 26.1.RC1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002512187518"></a>
 
-**表 1**  HyperMPI 26.1.RC1及以上版本命令参数
+**表 1**  Hyper MPI 26.1.RC1及以上版本命令参数
 
-|HyperMPI 26.1.RC1及以上版本命令参数| 取值                                                                                                  |参数说明|
+|Hyper MPI 26.1.RC1及以上版本命令参数| 取值                                                                                                  |参数说明|
 |--|-----------------------------------------------------------------------------------------------------|--|
 |-x OMPI_ROMIO_USE_COLL| <ul><li>取值类型：int</li><li>取值范围：0/1</li></ul>                                                         |1表示MPI-IO里使能集合通信，0表示不使能。默认不使能|
 |--mca ompi_group_union_opt| <ul><li>取值类型：bool</li><li>取值范围：true/false</li></ul>                                                 |true表示使能优化的group_union操作，false表示不使能。默认不使能|
