@@ -1,24 +1,6 @@
 # Hyper MPI 开发指南<a name="ZH-CN_TOPIC_0000001928382709"></a>
 
-- **[产品描述](#ZH-CN_TOPIC_0000002533293109)**
-
-- **[操作指南](#ZH-CN_TOPIC_0000002501373216)**
-
-- **[FAQ](#ZH-CN_TOPIC_0000002533293127)**
-
-- **[算法地图](#ZH-CN_TOPIC_0000002501373246)**
-
-- **[命令参数](#ZH-CN_TOPIC_0000002533333099)**
-
-- **[术语&缩略语](#ZH-CN_TOPIC_0000002501373250)**
-
 ## 产品描述<a name="ZH-CN_TOPIC_0000002533293109"></a>
-
-- **[产品介绍](#ZH-CN_TOPIC_0000002501533062)**
-
-- **[软件架构](#ZH-CN_TOPIC_0000002501373210)**
-
-- **[关键特性](#ZH-CN_TOPIC_0000002533333063)**
 
 ### 产品介绍<a name="ZH-CN_TOPIC_0000002501533062"></a>
 
@@ -29,7 +11,6 @@ MPI（Message Passing Interface,讯息传递接口）是一种支持多语言编
 Hyper MPI（简称HMPI）是在Open MPI的基础上，结合Open UCX（Unified Communication X）框架的点对点通信操作，开发出专为集合通信优化的UCG（Unified Communication Group）框架，该框架中实现了多种集合操作加速算法。Hyper MPI具有高性能、大规模性、可移植性等特点；支持制造、气象和基因测序等场景解决方案，致力于构建以鲲鹏服务器为坚实硬件基础的高性能计算生态。
 
 Hyper MPI代码已开源，参见[HMPI源码仓库](https://gitcode.com/kunpengcompute/hmpi)、[HUCX源码仓库](https://gitcode.com/kunpengcompute/hucx)、[XUCG源码仓库](https://gitcode.com/kunpengcompute/xucg)。
-
 
 **价值<a name="title3297mcpsimp"></a>**
 
@@ -66,7 +47,6 @@ Hyper MPI在集合通信模式中，不管是大包数据，还是小包数据�
 |Gather|Gatherv是MPI数据收集函数。作用：收集该通信域中每个进程不变的数据。|int MPI_Gather(const void *sendbuf, int sendcount, MPI_Datatype sendtype,                 void *recvbuf, int recvcount, MPI_Datatype recvtype, int root, MPI_Comm comm)|int MPI_Igather(const void *sendbuf, int sendcount, MPI_Datatype sendtype, void *recvbuf, int recvcount, MPI_Datatype recvtype, int root, MPI_Comm comm, MPI_Request *request)|
 |Reduce_scatter|Reduce_scatter是MPI组规约和分发函数。作用：将各个独立进程中的send buffer进行数学（例如加法、乘法）或逻辑（例如与、或）运算，然后将不同的数据结果分发给不同的进程，不同进程拿到的数据个数可以不一样。|int MPI_Reduce_scatter(const void *sendbuf, void *recvbuf, const int* recvcounts[], MPI_Datatype datatype, MPI_Op op, MPI_Comm comm)|int MPI_Ireduce_scatter(const void *sendbuf, void *recvbuf, const int* recvcounts[], MPI_Datatype datatype, MPI_Op op, MPI_Comm comm, MPI_Request *request)|
 |Reduce_scatter_block|Reduce_scatter_block是MPI组规约和分发函数。作用：将各个独立进程中的send buffer进行数学（例如加法、乘法）或逻辑（例如与、或）运算，然后将不同的数据结果分发给不同的进程，不同进程拿到的数据个数一样。|int MPI_Reduce_scatter_block(const void *sendbuf, void *recvbuf, int recvcount, MPI_Datatype datatype, MPI_Op op, MPI_Comm comm)|int MPI_Ireduce_scatter_block(const void *sendbuf, void *recvbuf, int recvcount, MPI_Datatype datatype, MPI_Op op, MPI_Comm comm, MPI_Request *request)|
-
 
 -   Hyper MPI支持Singularity容器化，即能够部署在Singularity容器中。
 
@@ -128,16 +108,6 @@ Hyper MPI针对Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv、
     Hyper MPI开源版本安装后，可以将Hyper MPI闭源组件安装到开源Hyper MPI安装目录进行闭源特性使能，无需重新编译安装Hyper MPI开源版本，Hyper MPI闭源组件提供进一步的优化特性。
 
 ## 操作指南<a name="ZH-CN_TOPIC_0000002501373216"></a>
-
-- **[提交MPI作业](#ZH-CN_TOPIC_0000002533333069)**
-
-- **[运行MPI作业](#ZH-CN_TOPIC_0000002501533070)**
-
-- **[集合操作算法选择说明](#ZH-CN_TOPIC_0000002501373218)**
-
-- **[KuComm使用说明](#ZH-CN_TOPIC_0000002501373220)**
-
-- **[命令说明及示例](#ZH-CN_TOPIC_0000002533333073)**
 
 ### 提交MPI作业<a name="ZH-CN_TOPIC_0000002533333069"></a>
 
@@ -245,47 +215,41 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
     **表 1** 指定算法支持的常用命令参数
 
-|Hyper MPI命令参数|取值|参数说明|
-|--|--|--|
-|-x UCG_PLANC_UCX_BCAST_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4, 6, 8~14。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Bcast的算法参数。示例：**-x UCG_PLANC_UCX_BCAST_ATTR=I:4**|
-|-x UCG_PLANC_UCX_ALLREDUCE_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~8,11~14。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Allreduce的算法参数。示例：**-x UCG_PLANC_UCX_ALLREDUCE_ATTR=I:7**|
-|-x UCG_PLANC_UCX_BARRIER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~7,10。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Barrier的算法参数。示例：**-x UCG_PLANC_UCX_BARRIER_ATTR=I:1**|
-|-x UCG_PLANC_UCX_ALLTOALLV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~5。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Alltoallv的算法参数。示例：**-x UCG_PLANC_UCX_ALLTOALLV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_ALLGATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~6。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Allgatherv的算法参数。示例：**-x UCG_PLANC_UCX_ALLGATHERV_ATTR=I:3**|
-|-x UCG_PLANC_UCX_SCATTERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~3。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv的算法参数。示例：**-x UCG_PLANC_UCX_SCATTERV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_GATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Gatherv的算法参数。示例：**-x UCG_PLANC_UCX_GATHERV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_GATHER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Gather的算法参数。示例：**-x UCG_PLANC_UCX_GATHER_ATTR=I:1**|
-|-x UCG_PLANC_STARS_BCAST_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Bcast的卸载算法参数。示例：**-x UCG_PLANC_STARS_BCAST_ATTR=I:1**|
-|-x UCG_PLANC_STARS_ALLGATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Allgatherv的卸载算法参数。示例：**-x UCG_PLANC_STARS_ALLGATHERV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_SCATTERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv的卸载算法参数。示例：**-x UCG_PLANC_STARS_SCATTERV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_ALLTOALLV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Alltoallv的卸载算法参数。示例：**-x UCG_PLANC_STARS_ALLTOALLV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_BARRIER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Barrier的卸载算法参数。示例：**-x UCG_PLANC_STARS_BARRIER_ATTR=I:1**|
-|-x UCG_PLANC_UCX_IBCAST_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4, 6, 8~14。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IBcast的算法参数。示例：**-x UCG_PLANC_UCX_IBCAST_ATTR=I:4**|
-|-x UCG_PLANC_UCX_IALLREDUCE_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~8,11~14。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IAllreduce的算法参数。示例：**-x UCG_PLANC_UCX_IALLREDUCE_ATTR=I:7**|
-|-x UCG_PLANC_UCX_IBARRIER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~7,10。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IBarrier的算法参数。示例：**-x UCG_PLANC_UCX_IBARRIER_ATTR=I:1**|
-|-x UCG_PLANC_UCX_IALLTOALLV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~5。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IAlltoallv的算法参数。示例：**-x UCG_PLANC_UCX_IALLTOALLV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_IALLGATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~6。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IAllgatherv的算法参数。示例：**-x UCG_PLANC_UCX_IALLGATHERV_ATTR=I:3**|
-|-x UCG_PLANC_UCX_ISCATTERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~3。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IScatterv的算法参数。示例：**-x UCG_PLANC_UCX_ISCATTERV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_IGATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IGatherv的算法参数。示例：**-x UCG_PLANC_UCX_IGATHERV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_IGATHER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IGather的算法参数。示例：**-x UCG_PLANC_UCX_IGATHER_ATTR=I:1**|
-|-x UCG_PLANC_STARS_IBCAST_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IBcast的卸载算法参数。示例：**-x UCG_PLANC_STARS_IBCAST_ATTR=I:1**|
-|-x UCG_PLANC_STARS_IALLGATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IAllgatherv的卸载算法参数。示例：**-x UCG_PLANC_STARS_IALLGATHERV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_ISCATTERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IScatterv的卸载算法参数。示例：**-x UCG_PLANC_STARS_ISCATTERV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_IALLTOALLV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IAlltoallv的卸载算法参数。示例：**-x UCG_PLANC_STARS_IALLTOALLV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_IBARRIER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IBarrier的卸载算法参数。示例：**-x UCG_PLANC_STARS_IBARRIER_ATTR=I:1**|
-|-x UCG_PLANC_UCX_REDUCE_SCATTER_BLOCK_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~2。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Reduce_scatter_block的算法参数。示例：**-x UCG_PLANC_UCX_REDUCE_SCATTER_BLOCK_ATTR=I:1**|
-|-x UCG_PLANC_UCX_IREDUCE_SCATTER_BLOCK_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~2。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IReduce_scatter_block的算法参数。示例：**-x UCG_PLANC_UCX_IREDUCE_SCATTER_BLOCK_ATTR=I:1**|
-|-x UCG_PLANC_UCX_REDUCE_SCATTER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~2。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Reduce_scatter的算法参数。示例：**-x UCG_PLANC_UCX_REDUCE_SCATTER_ATTR=I:1**|
-|-x UCG_PLANC_UCX_IREDUCE_SCATTER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~2。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IReduce_scatter的算法参数。示例：**-x UCG_PLANC_UCX_IREDUCE_SCATTER_ATTR=I:1**|
+    |Hyper MPI命令参数| 取值                                                                                                                                                                                                                         | 参数说明                                                                                         |
+    |--|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+    |-x UCG_PLANC_UCX_BCAST_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4, 6, 8~14。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   | 可选参数，Bcast的算法参数。<br>示例：**-x UCG_PLANC_UCX_BCAST_ATTR=I:4**                                   |
+    |-x UCG_PLANC_UCX_ALLREDUCE_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~8,11~14。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>      | 可选参数，Allreduce的算法参数。<br>示例：**-x UCG_PLANC_UCX_ALLREDUCE_ATTR=I:7**                           |
+    |-x UCG_PLANC_UCX_BARRIER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~7,10。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>         | 可选参数，Barrier的算法参数。<br>示例：**-x UCG_PLANC_UCX_BARRIER_ATTR=I:1**                               |
+    |-x UCG_PLANC_UCX_ALLTOALLV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~5。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，Alltoallv的算法参数。<br>示例：**-x UCG_PLANC_UCX_ALLTOALLV_ATTR=I:1**                           |
+    |-x UCG_PLANC_UCX_ALLGATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~6。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，Allgatherv的算法参数。<br>示例：**-x UCG_PLANC_UCX_ALLGATHERV_ATTR=I:3**                         |
+    |-x UCG_PLANC_UCX_SCATTERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~3。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，Scatterv的算法参数。<br>示例：**-x UCG_PLANC_UCX_SCATTERV_ATTR=I:1**                             |
+    |-x UCG_PLANC_UCX_GATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，Gatherv的算法参数。<br>示例：**-x UCG_PLANC_UCX_GATHERV_ATTR=I:1**                               |
+    |-x UCG_PLANC_UCX_GATHER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，Gather的算法参数。<br>示例：**-x UCG_PLANC_UCX_GATHER_ATTR=I:1**                                 |
+    |-x UCG_PLANC_STARS_BCAST_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，Bcast的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_BCAST_ATTR=I:1**                               |
+    |-x UCG_PLANC_STARS_ALLGATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>              | 可选参数，Allgatherv的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_ALLGATHERV_ATTR=I:1**                     |
+    |-x UCG_PLANC_STARS_SCATTERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>              | 可选参数，Scatterv的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_SCATTERV_ATTR=I:1**                         |
+    |-x UCG_PLANC_STARS_ALLTOALLV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>              | 可选参数，Alltoallv的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_ALLTOALLV_ATTR=I:1**                       |
+    |-x UCG_PLANC_STARS_BARRIER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>              | 可选参数，Barrier的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_BARRIER_ATTR=I:1**                           |
+    |-x UCG_PLANC_UCX_IBCAST_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4, 6, 8~14。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   | 可选参数，IBcast的算法参数。<br>示例：**-x UCG_PLANC_UCX_IBCAST_ATTR=I:4**                                 |
+    |-x UCG_PLANC_UCX_IALLREDUCE_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~8,11~14。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>      | 可选参数，IAllreduce的算法参数。<br>示例：**-x UCG_PLANC_UCX_IALLREDUCE_ATTR=I:7**                         |
+    |-x UCG_PLANC_UCX_IBARRIER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~7,10。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>         | 可选参数，IBarrier的算法参数。<br>示例：**-x UCG_PLANC_UCX_IBARRIER_ATTR=I:1**                             |
+    |-x UCG_PLANC_UCX_IALLTOALLV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~5。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IAlltoallv的算法参数。<br>示例：**-x UCG_PLANC_UCX_IALLTOALLV_ATTR=I:1**                         |
+    |-x UCG_PLANC_UCX_IALLGATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~6。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IAllgatherv的算法参数。<br>示例：**-x UCG_PLANC_UCX_IALLGATHERV_ATTR=I:3**                       |
+    |-x UCG_PLANC_UCX_ISCATTERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~3。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IScatterv的算法参数。<br>示例：**-x UCG_PLANC_UCX_ISCATTERV_ATTR=I:1**                           |
+    |-x UCG_PLANC_UCX_IGATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IGatherv的算法参数。<br>示例：**-x UCG_PLANC_UCX_IGATHERV_ATTR=I:1**                             |
+    |-x UCG_PLANC_UCX_IGATHER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IGather的算法参数。<br>示例：**-x UCG_PLANC_UCX_IGATHER_ATTR=I:1**                               |
+    |-x UCG_PLANC_STARS_IBCAST_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IBcast的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_IBCAST_ATTR=I:1**                             |
+    |-x UCG_PLANC_STARS_IALLGATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>              | 可选参数，IAllgatherv的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_IALLGATHERV_ATTR=I:1**                   |
+    |-x UCG_PLANC_STARS_ISCATTERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>              | 可选参数，IScatterv的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_ISCATTERV_ATTR=I:1**                       |
+    |-x UCG_PLANC_STARS_IALLTOALLV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>              | 可选参数，IAlltoallv的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_IALLTOALLV_ATTR=I:1**                     |
+    |-x UCG_PLANC_STARS_IBARRIER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>              | 可选参数，IBarrier的卸载算法参数。<br>示例：**-x UCG_PLANC_STARS_IBARRIER_ATTR=I:1**                         |
+    |-x UCG_PLANC_UCX_REDUCE_SCATTER_BLOCK_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~2。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，Reduce_scatter_block的算法参数。<br>示例：**-x UCG_PLANC_UCX_REDUCE_SCATTER_BLOCK_ATTR=I:1**     |
+    |-x UCG_PLANC_UCX_IREDUCE_SCATTER_BLOCK_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~2。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IReduce_scatter_block的算法参数。<br>示例：**-x UCG_PLANC_UCX_IREDUCE_SCATTER_BLOCK_ATTR=I:1**   |
+    |-x UCG_PLANC_UCX_REDUCE_SCATTER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~2。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，Reduce_scatter的算法参数。<br>示例：**-x UCG_PLANC_UCX_REDUCE_SCATTER_ATTR=I:1**                 |
+    |-x UCG_PLANC_UCX_IREDUCE_SCATTER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~2。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IReduce_scatter的算法参数。<br>示例：**-x UCG_PLANC_UCX_IREDUCE_SCATTER_ATTR=I:1**               |
 
 
 ### 集合操作算法选择说明<a name="ZH-CN_TOPIC_0000002501373218"></a>
-
-- **[指定算法说明](#ZH-CN_TOPIC_0000002533333071)**
-
-- **[推荐命令](#ZH-CN_TOPIC_0000002533293119)**
-
-- **[特性支持与功能回退说明](#ZH-CN_TOPIC_0000002501533072)**
 
 #### 指定算法说明<a name="ZH-CN_TOPIC_0000002533333071"></a>
 
@@ -555,27 +519,35 @@ Hyper MPI在HMPI层集合通信coll框架下新增KuComm分层拓扑组件，提
 - 当前KuComm组件仅支持多节点进程分布均匀的场景调用Bcast和Alltoall接口，否则会自动回退到Hyper MPI原有的Bcast和Alltoall接口。
 - 当前KuComm组件暂不支持单节点Alltoall接口的调用，会自动回退到Hyper MPI原有的Alltoall接口。
 
+### KuRMCL使用说明<a name="ZH-CN_TOPIC_0000002771195762"></a>
+
+Hyper MPI在HMPI层集合通信coll框架中的UCG组件下新增KuRMCL组件，提供Neighbor_Alltoallw_init的通信接口，该通信接口目前实现linear算法。
+
+**组件使能方式<a name="section977642485011"></a>**
+
+KuRMCL集成在UCG组件中，故通过--mca coll_ucg_priority 100将ucg组件的优先级设为100（高于其它所有集合通信组件的默认优先级）以使能ucg。再通过-x UCG_PLANC=ucx,kurmcl使能KuRMCL组件。若使能ucg且使能KuRMCL后欲使用ucg中其它Neighbor_Alltoallw算法，可通过修改算法的优先级score达成（本算法默认优先级为20），如令-x UCG_PLANC_KURMCL_NEIGHBOR_ALLTOALLW_ATTR=I:1S:0可将KuRMCL中算法优先级设为0，再将拟使能算法的优先级设为任意正数即可。
+
+**命令示例<a name="section1775593811506"></a>**
+
+以4节点，每节点4进程为例。
+
+-   使能ucg前：
+
+    mpirun -np 16 -N 4 --hostfile hf4 --mca coll ^ucg -x UCX\_TLS=sm,rc
+
+-   使能ucg但不使能KuRMCL：
+
+    mpirun -np 16 -N 4 --hostfile hf4  **--mca coll_ucg_priority 100**  -x UCX\_TLS=sm,rc
+
+-   使能ucg且使用KuRMCL中Neighbor_Alltoallw_init算法：
+
+    mpirun -np 16 -N 4 --hostfile hf4  **--mca coll_ucg_priority 100** **-x UCG_PLANC=ucx,kurmcl**  -x UCX_TLS=sm,rc
+
+-   使能ucg、KuRMCL但不使用KuRMCL中Neighbor_Alltoallw_init算法，此处默认存在优先级为正数的ucg中其它Neighbor_Alltoallw_init算法：
+
+    mpirun -np 16 -N 4 --hostfile hf4  **--mca coll\_ucg\_priority 100** **-x UCG\_PLANC=ucx,kurmcl**  -x UCG_PLANC_KURMCL_NEIGHBOR_ALLTOALLW_ATTR=I:1S:0 -x UCX_TLS=sm,rc
+
 ### 命令说明及示例<a name="ZH-CN_TOPIC_0000002533333073"></a>
-
-- **[传输模式选择说明](#ZH-CN_TOPIC_0000002533293121)**
-
-- **[进程分布](#ZH-CN_TOPIC_0000002501533074)**
-
-- **[关闭OOB功能](#ZH-CN_TOPIC_0000002533333075)**
-
-- **[多网络平面场景使用说明](#ZH-CN_TOPIC_0000002533293123)**
-
-- **[HUCX RC多网口容错](#ZH-CN_TOPIC_0000002501533076)**
-
-- **[启动时延优化](#ZH-CN_TOPIC_0000002501373224)**
-
-- **[命令示例](#ZH-CN_TOPIC_0000002533333077)**
-
-- **[SDMA使用场景说明](#ZH-CN_TOPIC_0000002533293125)**
-
-- **[Stars使用场景说明](#ZH-CN_TOPIC_0000002501533078)**
-
-- **[MPI超时日志分析脚本使用说明](#ZH-CN_TOPIC_0000002501373226)**
 
 #### 传输模式选择说明<a name="ZH-CN_TOPIC_0000002533293121"></a>
 
@@ -634,16 +606,15 @@ Hyper MPI中HUCX实现了RC（Reliably Connected）多网口容错（rc_failover
 
 **表 1** 配置参数
 
-|参数|是否必选|说明|
-|--|--|--|
-|-x UCX_TLS=rc_f|是|指定传输模式为“rc_f”。|
-|-x UCX_MAX_EAGER_RAILS=*2*|是|使用EAGER多轨。EAGER通道通常用于处理小包场景，为双边通信。取值范围为1~4且为整数，默认为1。若要支持该功能，需配置成大于1。取值可根据节点网卡故障率决定，取值越高，可靠性越高。推荐值为2。|
-|-x UCX_LOCAL_CONN_SAME_DEV=*y*|是|本节点内是否使用同名网卡建链，可选值为y或n，默认为n。y：本节点内使用同名网卡建链，可缩小故障域。n：本节点内不同进程使用Numa亲和的网卡建链。|
-|-x UCX_MAX_RNDV_RAILS=*2*|否|使用RNDV多轨。RNDV通道通常用于处理大包场景，为单边通信。取值范围为2~4且为整数，默认为2。取值可根据节点网卡故障率决定，取值越高，可靠性越高。推荐值为2。|
-|-x UCX_MAX_AUX_RAILS=*2*|否|使用AUX多轨建链。HUCX在使用RC连接方式初始化时，会使用AUX链互相交换地址并进行RC的建链，AUX链通常使用UD（Unreliable Datagram）连接；大规模业务初始化建链时间较长，建议使用AUX多轨建链，并增加AUX多轨数量，以降低在初始化建链过程中网口故障对业务的影响。取值范围为1~4且为整数，默认为1。取值可根据节点网卡故障率决定，取值越高，可靠性越高。推荐值为2。|
-|-x UCX_AUX_TIMEOUT=3s|否|设置AUX多轨建链超时时间。默认为20s。格式为：-x UCX_AUX_TIMEOUT=*<number>*[s|us|ms|ns]其中<number>为大于0的整数。当集群规模与业务规模较大时，建链时间较长属于正常现象，可根据集群规模与业务规模适当调整该值，以便及时触发容错处理。|
-|-x UCX_NET_DEVICES=*mlx5_0:1*,*mlx5_1:1*|否|设置网口的选择范围。默认从全部网口中选择。|
-
+|参数|是否必选| 说明                                                                                                                                                                                                                             |
+|--|--|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|-x UCX_TLS=rc_f|是| 指定传输模式为“rc_f”。                                                                                                                                                                                                                 |
+|-x UCX_MAX_EAGER_RAILS=*2*|是| 使用EAGER多轨。EAGER通道通常用于处理小包场景，为双边通信。<ul><li>取值范围为1~4且为整数，默认为1。</li><li>若要支持该功能，需配置成大于1。</li><li>取值可根据节点网卡故障率决定，取值越高，可靠性越高。推荐值为2。</li></ul>                                                                                       |
+|-x UCX_LOCAL_CONN_SAME_DEV=*y*|是| 本节点内是否使用同名网卡建链，可选值为y或n，默认为n。<ul><li>y：本节点内使用同名网卡建链，可缩小故障域。</li><li>n：本节点内不同进程使用Numa亲和的网卡建链。</li></ul>                                                                                                                          |
+|-x UCX_MAX_RNDV_RAILS=*2*|否| 使用RNDV多轨。RNDV通道通常用于处理大包场景，为单边通信。<ul><li>取值范围为2~4且为整数，默认为2。</li><li>取值可根据节点网卡故障率决定，取值越高，可靠性越高。推荐值为2。</li></ul>                                                                                                                  |
+|-x UCX_MAX_AUX_RAILS=*2*|否| 使用AUX多轨建链。HUCX在使用RC连接方式初始化时，会使用AUX链互相交换地址并进行RC的建链，AUX链通常使用UD（Unreliable Datagram）连接；大规模业务初始化建链时间较长，建议使用AUX多轨建链，并增加AUX多轨数量，以降低在初始化建链过程中网口故障对业务的影响。<ul><li>取值范围为1~4且为整数，默认为1。</li><li>取值可根据节点网卡故障率决定，取值越高，可靠性越高。推荐值为2。</li></ul> |
+|-x UCX_AUX_TIMEOUT=3s|否| 设置AUX多轨建链超时时间。默认为20s。格式为：<br>-x UCX_AUX_TIMEOUT=*\<number\>*[s\|us\|ms\|ns]<br>其中\<number\>为大于0的整数。<br>当集群规模与业务规模较大时，建链时间较长属于正常现象，可根据集群规模与业务规模适当调整该值，以便及时触发容错处理。                                                               |
+|-x UCX_NET_DEVICES=*mlx5_0:1*,*mlx5_1:1*|否| 设置网口的选择范围。默认从全部网口中选择。                                                                                                                                                                                                          |
 
 >![](public_sys-resources/icon-note.gif) **说明：**
 >- 在同一业务进程中，HUCX多网口容错只会在选择的网口范围内进行，不会在未指定的网口中进行切换；当选择的网口数高于设置的多轨数量时，会按照多轨数量进行选择网口（部分网口可能未被选中）。
@@ -731,70 +702,60 @@ HMPI提供了各类卡住问题的超时日志打印来辅助增强定位的能�
 ```
 mpi_logparser.py -f output.log
 ```
+### 修改 MPI 的默认行为（可选）<a name="ZH-CN_TOPIC_0000002810630165"></a>
+
+用户**如果需要修改 HMPI 的默认行为，**可以修改  **hmpi目录**下的  **etc/openmpi-mca-params.conf**  文件，并在**hucx**目录下**新增** **etc/ucx.conf**  文件。
+
+以修改HMPI组件bisheng的release版本为例，设  _/path/to_  为  **HPCKit**  的安装目录，具体操作可参考如下步骤。
+
+1.  修改 MPI 配置文件。
+    1.  打开  _/path/to/_HPCKit/latest/hmpi/bisheng/release/**hmpi/etc/openmpi-mca-params.conf**  文件。
+
+        ```
+        cd /path/to/HPCKit/latest/hmpi/bisheng/release/hmpi/etc
+        vim openmpi-mca-params.conf
+        ```
+
+    2.  把  **65**  行的  **hwloc\_base\_binding\_policy**  的值从  **core**  改为  **numa，**修改默认绑核策略为numa。
+
+        ```
+        hwloc_base_binding_policy = numa
+        ```
+
+    3.  添加新的一行   **io = romio321**，在MPI-IO场景下，默认使用romio321组件。
+
+        ```
+        io = romio321
+        ```
+
+2.  新增 UCX 配置文件。
+    1.  在  _/path/to/_**HPCKit/latest/hmpi/bisheng/release/hucx**目录下创建名为  **etc**  的新目录并创建名为 ucx.conf 的文件。
+
+        ```
+        mkdir -p "/path/to/HPCKit/latest/hmpi/bisheng/release/hucx/etc"
+        vim /path/to/HPCKit/latest/hmpi/bisheng/release/hucx/etc/ucx.conf
+        ```
+
+    2.  添加 UCX\_RC\_VERBS\_ROCE\_LOCAL\_SUBNET=y，在多网络平面下，RC 传输使用 RoCE 本地子网。
+
+        ```
+        UCX_RC_VERBS_ROCE_LOCAL_SUBNET=y
+        ```
+
+    3.  添加 UCX\_UD\_VERBS\_ROCE\_LOCAL\_SUBNET=y，在多网络平面下，UD 传输使用 RoCE 本地子网。
+
+        ```
+        UCX_UD_VERBS_ROCE_LOCAL_SUBNET=y
+        ```
+
+    4.  添加 UCX\_WARN\_UNUSED\_ENV\_VARS=n，关闭UCX告警。
+
+        ```
+        UCX_WARN_UNUSED_ENV_VARS=n
+        ```
+
 
 ## FAQ<a name="ZH-CN_TOPIC_0000002533293127"></a>
-
-- **[故障处理流程](#ZH-CN_TOPIC_0000002501533080)**
-
-- **[作业进程数过大，报错：There are not enough slots available...](#ZH-CN_TOPIC_0000002533333081)**
-
-- **[多节点运行mpirun时异常](#ZH-CN_TOPIC_0000002501533082)**
-
-- **[多节点运行mpirun时报某个文件无法找到或打开](#ZH-CN_TOPIC_0000002501373230)**
-
-- **[运行MPI作业提示网络设备内存无法分配](#ZH-CN_TOPIC_0000002533333083)**
-
-- **[指定网卡名称错误，报错：network device '***' is not available](#ZH-CN_TOPIC_0000002533293131)**
-
-- **[指定网络类型错误，提示指定的网络类型不可用](#ZH-CN_TOPIC_0000002501533084)**
-
-- **[指定主机名错误，报错：Name or service not known](#ZH-CN_TOPIC_0000002501373232)**
-
-- **[通信过程建链报错：ucp_ep_create(...)failed：Destination is unreachable](#ZH-CN_TOPIC_0000002533333085)**
-
-- **[在-x UCX_IB_GID_INDEX命令中指定GID后报错](#ZH-CN_TOPIC_0000002533293133)**
-
-- **[找不到ARP表项引起的超时报错：ibv_create_ah...failed: Connection timed out](#ZH-CN_TOPIC_0000002501533086)**
-
-- **[由于网卡配置不当引起的超时报错：connect... failed：Connection timed out](#ZH-CN_TOPIC_0000002501373234)**
-
-- **[由于丢包等网络问题造成的UCP request timeout超时报错](#ZH-CN_TOPIC_0000002533333087)**
-
-- **[由于丢包等网络原因引起的UD超时报错：UD endpoint ...... unhandled timeout error](#ZH-CN_TOPIC_0000002533293135)**
-
-- **[运行报错failed to bind memory，但应用仍可以正常结束](#ZH-CN_TOPIC_0000002501533088)**
-
-- **[Allgatherv算法4指定TCP传输，np大规格执行报错](#ZH-CN_TOPIC_0000002533293137)**
-
-- **[Allreduce算法8精度问题导致多次执行结果不一致](#ZH-CN_TOPIC_0000002501533090)**
-
-- **[超线程环境中rank进程未绑定至逻辑核上](#ZH-CN_TOPIC_0000002501373238)**
-
-- **[UCX版本不匹配告警](#ZH-CN_TOPIC_0000002533333091)**
-
-- **[UCP请求超时](#ZH-CN_TOPIC_0000002533293139)**
-
-- **[运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时出现内存耗尽问题](#ZH-CN_TOPIC_0000002501533092)**
-
-- **[运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes](#ZH-CN_TOPIC_0000002501373240)**
-
-- **[环境open files值较大时导致Hyper MPI启动慢](#ZH-CN_TOPIC_0000002533333093)**
-
-- **[UCX使用SDMA时，报错：UCX ERROR Failed to create sdma_device[0] handle](#ZH-CN_TOPIC_0000002533293141)**
-
-- **[运行MPI作业，指定传输协议为RC或者UD时创建qp报错：Invalid argument](#ZH-CN_TOPIC_0000002501533094)**
-
-- **[运行MPI作业，指定传输协议为RC或者UD时创建qp报错：No space left on device](#ZH-CN_TOPIC_0000002501373242)**
-
-- **[运行MPI作业，并启用Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：ibv_wr_complete fail, ret 12](#ZH-CN_TOPIC_0000002533333095)**
-
-- **[运行MPI作业，网卡驱动报错：transport retry counter exceeded](#ZH-CN_TOPIC_0000002533293143)**
-
-- **[管理、计算网卡都使用板载网卡并安装RDMA驱动，跑多节点OSU集合通信测试不指定网卡报错](#ZH-CN_TOPIC_0000002501533096)**
-
-- **[满核运行集合通信(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)节点卡住挂死](#ZH-CN_TOPIC_0000002501373244)**
-
-- **[在MPI线程中使用fork方法新建线程，导致运行时报错](#ZH-CN_TOPIC_0000002533333097)**
 
 ### 故障处理流程<a name="ZH-CN_TOPIC_0000002501533080"></a>
 
@@ -1489,7 +1450,7 @@ node   0   1   2   3
   3:  37  40  12  10
 ```
 
-其中node1和node2均没有绑定内存。
+其中node1和node3均没有绑定内存。
 
 **恢复步骤<a name="title4242mcpsimp"></a>**
 
@@ -2053,53 +2014,37 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 本文介绍当前Hyper MPI不同版本间所有的命令参数及其生效规则。
 
-- **[Hyper MPI 26.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002512187518)**
-
-- **[Hyper MPI 25.2.1及以上版本命令参数](#ZH-CN_TOPIC_0000002546011807)**
-
-- **[Hyper MPI 25.1.0.SPC001及以上版本命令参数](#ZH-CN_TOPIC_0000002533293147)**
-
-- **[Hyper MPI 25.1.RC1及以上版本命令参数](#ZH-CN_TOPIC_0000002501533100)**
-
-- **[Hyper MPI 25.0.0及以上版本命令参数](#ZH-CN_TOPIC_0000002501373248)**
-
-- **[Hyper MPI 2.4.3及以上版本命令参数](#ZH-CN_TOPIC_0000002533333101)**
-
-- **[Hyper MPI 1.3.*及以上版本命令参数](#ZH-CN_TOPIC_0000002533293149)**
-
-- **[Hyper MPI 1.2.*及以下版本命令参数](#ZH-CN_TOPIC_0000002501533102)**
-
 ### Hyper MPI 26.1.RC1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002512187518"></a>
 
 **表 1**  HyperMPI 26.1.RC1及以上版本命令参数
 
-|HyperMPI 26.1.RC1及以上版本命令参数|取值|参数说明|
-|--|--|--|
-|-x OMPI_ROMIO_USE_COLL|取值类型：int取值范围：0/1|1表示MPI-IO里使能集合通信，0表示不使能。默认不使能|
-|--mca ompi_group_union_opt|取值类型：bool取值范围：true/false|true表示使能优化的group_union操作，false表示不使能。默认不使能|
-|--mca ompi_group_union_hashsize|取值类型：uint取值范围：0-2^32-1|设置优化的group_union操作的hash table的大小，默认值为1024|
-|-x UCG_USE_SHM_POOL|取值类型：bool取值范围：y/n|y表示使能共享内存池特性，n表示不使能。默认不使能|
-|--mca coll_tuned_alltoallw_algorithm|取值类型：int取值范围：1/2|1表示使用alltoallw的linear算法， 2表示使用alltoallw的pairwise算法，使能该参数需要同时添加--mca coll_tuned_use_dynamic_rules true|
-|--mca coll_ucg_enable_coll|取值类型：string取值范围：集合名称，多个集合名称之间用英文逗号（,）间隔，例如allreduce,bcast。默认值：无|可选参数，运行Hyper MPI作业时，开启的Hyper MPI优化后的集合操作。示例：**--mca coll_ucg_enable_coll barrier,bcast**|
+|HyperMPI 26.1.RC1及以上版本命令参数| 取值                                                                                                  |参数说明|
+|--|-----------------------------------------------------------------------------------------------------|--|
+|-x OMPI_ROMIO_USE_COLL| <ul><li>取值类型：int</li><li>取值范围：0/1</li></ul>                                                         |1表示MPI-IO里使能集合通信，0表示不使能。默认不使能|
+|--mca ompi_group_union_opt| <ul><li>取值类型：bool</li><li>取值范围：true/false</li></ul>                                                 |true表示使能优化的group_union操作，false表示不使能。默认不使能|
+|--mca ompi_group_union_hashsize| <ul><li>取值类型：uint</li><li>取值范围：0-2^32-1</li></ul>                                                   |设置优化的group_union操作的hash table的大小，默认值为1024|
+|-x UCG_USE_SHM_POOL| <ul><li>取值类型：bool</li><li>取值范围：y/n</li></ul>                                                        |y表示使能共享内存池特性，n表示不使能。默认不使能|
+|--mca coll_tuned_alltoallw_algorithm| <ul><li>取值类型：int</li><li>取值范围：1/2</li></ul>                                                         |1表示使用alltoallw的linear算法， 2表示使用alltoallw的pairwise算法，使能该参数需要同时添加--mca coll_tuned_use_dynamic_rules true|
+|--mca coll_ucg_enable_coll| <ul><li>取值类型：string</li><li>取值范围：集合名称，多个集合名称之间用英文逗号（,）间隔，例如allreduce,bcast。</li><li>默认值：无</li></ul> |可选参数，运行Hyper MPI作业时，开启的Hyper MPI优化后的集合操作。<br>示例：**--mca coll_ucg_enable_coll barrier,bcast**|
 
 
 ### Hyper MPI 25.2.1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002546011807"></a>
 
 **表 1**  HyperMPI 25.2.1及以上版本命令参数
 
-|HyperMPI 25.2.1及以上版本命令参数|取值|参数说明|
-|--|--|--|
-|--mca coll_libnbc_ineighbor_alltoall_correct_cyclic_cart--mca coll_libnbc_ineighbor_alltoallv_correct_cyclic_cart--mca coll_libnbc_ineighbor_alltoallw_correct_cyclic_cart|取值类型：bool取值范围：true/false默认值：false|是否修复openmpi多维笛卡尔循环的单维度规模为1或2的情况下ineighbor_alltoall(v|w)的传值顺序正确。输入为true为已修复。|
+|HyperMPI 25.2.1及以上版本命令参数| 取值                                                                    |参数说明|
+|--|-----------------------------------------------------------------------|--|
+|--mca coll_libnbc_ineighbor_alltoall_correct_cyclic_cart<br>--mca coll_libnbc_ineighbor_alltoallv_correct_cyclic_cart<br>--mca coll_libnbc_ineighbor_alltoallw_correct_cyclic_cart| <ul><li>取值类型：bool</li><li>取值范围：true/false</li><li>默认值：false</li></ul> |是否修复openmpi多维笛卡尔循环的单维度规模为1或2的情况下ineighbor_alltoall(v\|w)的传值顺序正确。输入为true为已修复。|
 
 
 ### Hyper MPI 25.1.0.SPC001及以上版本命令参数<a name="ZH-CN_TOPIC_0000002533293147"></a>
 
 **表 1**  HyperMPI 25.1.0.SPC001及以上版本命令参数
 
-|Hyper MPI 25.1.0.SPC001及以上版本命令参数|取值|参数说明|
-|--|--|--|
-|-x UCX_RNDV_THRESH=|取值类型：<number>[b|kb|mb|gb]，inf或者auto取值范围：任意正整数默认值：auto|指定从eager协议切换至rendezvous协议的阈值大小|
-|--mca coll_tuned_use_dynamic_rules true--mca coll_tuned_dynamic_rules_filename /path/to/file|取值类型：string取值范围：算法配置文件路径参考配置文件放置于:bisheng编译器版本：/*HPCKit安装部署目录*/HPCKit/latest/hmpi/bisheng/release/hmpi/etcgcc编译器版本：/*HPCKit安装部署目录*/HPCKit/latest/hmpi/gcc/release/hmpi/etc默认值：无|针对mca coll tuned模块，指定算法配置文件，通过不同进程数、包大小，选择最优的集合通信算法|
+|Hyper MPI 25.1.0.SPC001及以上版本命令参数| 取值                                                                                                                                                                                                                                                 |参数说明|
+|--|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
+|-x UCX_RNDV_THRESH=| <ul><li>取值类型：\<number\>[b\|kb\|mb\|gb]，inf或者auto</li><li>取值范围：任意正整数</li><li>默认值：auto</li></ul>                                                                                                                                                     |指定从eager协议切换至rendezvous协议的阈值大小|
+|--mca coll_tuned_use_dynamic_rules true<br>--mca coll_tuned_dynamic_rules_filename /path/to/file| <ul><li>取值类型：string</li><li>取值范围：算法配置文件路径<br>参考配置文件放置于:<ul><li>bisheng编译器版本：/*HPCKit安装部署目录*/HPCKit/latest/hmpi/bisheng/release/hmpi/etc</li><li>gcc编译器版本：/*HPCKit安装部署目录*/HPCKit/latest/hmpi/gcc/release/hmpi/etc</li></ul></li><li>默认值：无</li></ul> |针对mca coll tuned模块，指定算法配置文件，通过不同进程数、包大小，选择最优的集合通信算法|
 
 
 ### Hyper MPI 25.1.RC1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002501533100"></a>
@@ -2113,10 +2058,10 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 **表 1**  Hyper MPI 25.1.RC1及以上版本命令参数
 
-|Hyper MPI 25.1.RC1及以上版本命令参数|取值|参数说明|
-|--|--|--|
-|-x UCG_LOG_LEVEL=|取值类型：string取值范围：fatal：错误，程序会立即终止。error：错误信息。warn：告警信息。info：提示信息。debug：调试信息。trace：详细调试信息。日志级别fatal>error>warn>info>debug>trace，级别越低，打印的日志信息越详细，例如设置为warn，则会打印fatal、error和warn级别的日志信息。默认值：warn|可选参数，指定UCG日志级别。示例：**-x UCG_LOG_LEVEL=warn**当前release版日志支持到info级别，debug版本日志支持到debug级别，debug日志级别会打印点对点通信的对端进程、包长等信息。可以通过module load命令加载debug版的HMPI。|
-|-x UCX_LOG_LEVEL=|取值类型：string取值范围：fatal：错误，程序会立即终止。error：错误信息。warn：告警信息。info：提示信息。debug：调试信息。trace：详细调试信息。日志级别fatal>error>warn>info>debug>trace，级别越低，打印的日志信息越详细，例如设置为warn，则会打印fatal、error和warn级别的日志信息。默认值：warn|可选参数，指定UCX日志级别。示例：**-x UCX_LOG_LEVEL=warn**当前release版和日志支持到debug级别，debug版本日支持到trace级别。可以通过module load命令加载debug版的HMPI。|
+|Hyper MPI 25.1.RC1及以上版本命令参数| 取值                                                                                                                                                                                                                                                                                                     |参数说明|
+|--|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
+|-x UCG_LOG_LEVEL=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>fatal：错误，程序会立即终止。</li><li>error：错误信息。</li><li>warn：告警信息。</li><li>info：提示信息。</li><li>debug：调试信息。</li><li>trace：详细调试信息。</li></ul>日志级别fatal>error>warn>info>debug>trace，级别越低，打印的日志信息越详细，例如设置为warn，则会打印fatal、error和warn级别的日志信息。</li><li>默认值：warn</li></ul>        |可选参数，指定UCG日志级别。<br>示例：**-x UCG_LOG_LEVEL=warn**<br>当前release版日志支持到info级别，debug版本日志支持到debug级别，debug日志级别会打印点对点通信的对端进程、包长等信息。可以通过module load命令加载debug版的HMPI。|
+|-x UCX_LOG_LEVEL=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>fatal：错误，程序会立即终止。</li><li>error：错误信息。</li><li>warn：告警信息。</li><li>info：提示信息。</li><li>debug：调试信息。</li><li>trace：详细调试信息。</li></ul>日志级别fatal>error>warn>info>debug>trace，级别越低，打印的日志信息越详细，例如设置为warn，则会打印fatal、error和warn级别的日志信息。</li><li>默认值：warn</li></ul>        |可选参数，指定UCX日志级别。<br>示例：**-x UCX_LOG_LEVEL=warn**<br>当前release版和日志支持到debug级别，debug版本日支持到trace级别。可以通过module load命令加载debug版的HMPI。|
 
 
 ### Hyper MPI 25.0.0及以上版本命令参数<a name="ZH-CN_TOPIC_0000002501373248"></a>
@@ -2130,57 +2075,57 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 **表 1**  Hyper MPI 25.0.0及以上版本命令参数
 
-|Hyper MPI 25.0.0及以上版本命令参数|取值|参数说明|
-|--|--|--|
-|-x UCG_PLANC_STARS_TLS=|取值类型：string取值范围：allrc_accsdma_acc默认值：all|可选参数，指定卸载算法所用的传输协议。示例：**-x UCG_PLANC_STARS_TLS=all**|
-|-x UCG_PLANC_STARS_NET_DEVICES=|取值类型：string取值范围：当前设备上所有网卡。默认值：all|可选参数，指定卸载算法所用的网卡。示例：**-x UCG_PLANC_STARS_NET_DEVICES=all**|
-|-x UCG_PLANC_STARS_SELF_DEVICES=|取值类型：string取值范围：memory默认值：memory|可选参数，指定卸载算法所用的环回设备。示例：**-x UCG_PLANC_STARS_SELF_DEVICES=memory**|
-|-x UCG_PLANC_STARS_MAX_RAILS=|取值类型：int取值范围：1~9默认值：1|可选参数，指定卸载算法最多使用的链路数。示例：**-x** **UCG_PLANC_STARS_MAX_RAILS=1**|
-|-x UCG_PLANC_STARS_BCAST_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Bcast的算法参数。示例：**-x UCG_PLANC_STARS_BCAST_ATTR=I:1**|
-|-x UCG_PLANC_STARS_IBCAST_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~4。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IBcast的算法参数。示例：**-x UCG_PLANC_STARS_IBCAST_ATTR=I:1**|
-|-x UCG_PLANC_STARS_SCATTERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv的算法参数。示例：**-x UCG_PLANC_STARS_SCATTERV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_ISCTTERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IScatterv的算法参数。示例：**-x UCG_PLANC_STARS_ISCATTERV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_ALLGATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Allgatherv的算法参数。示例：**-x UCG_PLANC_STARS_ALLGATHERV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_IALLGATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IAllgatherv的算法参数。示例：**-x UCG_PLANC_STARS_IALLGATHERV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_ALLTOALLV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Alltoallv的算法参数。示例：**-x UCG_PLANC_STARS_ALLTOALLV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_IALLTOALLV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IAlltoallv的算法参数。示例：**-x UCG_PLANC_STARS_IALLTOALLV_ATTR=I:1**|
-|-x UCG_PLANC_STARS_BARRIER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Barrier的算法参数。示例：**-x UCG_PLANC_STARS_BARRIER_ATTR=I:1**|
-|-x UCG_PLANC_STARS_IBARRIER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，IBarrier的算法参数。示例：**-x UCG_PLANC_STARS_IBARRIER_ATTR=I:1**|
-|-x UCG_PLANC_STARS_SCATTERV_KNTREE_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数，例如2~8。默认值：2|可选参数，指定Scatterv的算法参数。示例：**-x** **UCG_PLANC_STARS_SCATTERV_KNTREE_DEGREE=2**|
-|-x UCG_PLANC_STARS_BARRIER_FANIN_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数，例如2~8。默认值：4|可选参数，指定Barrier_faninfanout的算法参数。示例：**-x** **UCG_PLANC_STARS_BARRIER_FANIN_DEGREE=4**|
-|-x UCG_PLANC_STARS_BARRIER_FANOUT_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数，例如2~8。默认值：2|可选参数，指定Barrier_faninfanout的算法参数。示例：**-x** **UCG_PLANC_STARS_BARRIER_FANOUT_DEGREE=2**|
-|-x UCG_PLANC_STARS_SCATTERV_RUN_HPL=|取值类型：string取值范围：y：使用HPL模式运行。n：使用通用模式运行。默认值：n|可选参数，指定Scatterv的运行模式。示例：**-x UCG_PLANC_STARS_SCATTERV_RUN_HPL=y**|
-|-x UCG_PLANC_STARS_RC_SEG_SIZE=|取值类型：size_t取值范围：0~2^64-1默认值：8256|可选参数，设置弹性缓冲区大小。示例：**-x** **UCG_PLANC_STARS_RC_SEG_SIZE=8256**|
-|-x UCG_PLANC_STARS_RC_TX_QUEUE_LEN=|取值类型：unsigned取值范围：0~2^32-1默认值：1024|可选参数，设置QP中发送队列的长度。示例：**-x UCG_PLANC_STARS_RC_TX_QUEUE_LEN=1024**|
-|-x UCG_PLANC_STARS_RC_TX_MIN_INLINE=|取值类型：unsigned取值范围：0~2^32-1默认值：64|可选参数，设置在发送WQE时为内联数据保留的最小字节。示例：**-x UCG_PLANC_STARS_RC_TX_MIN_INLINE=64**|
-|-x UCG_PLANC_STARS_RC_TX_INLINE_RESP=|取值类型：unsigned取值范围：0~2^32-1默认值：64|可选参数，设置在发送WQE时为内联响应保留的字节。对于足够小的响应，比如原子操作和small reads，都会被以内联方式接收。示例：**-x UCG_PLANC_STARS_RC_TX_INLINE_RESP=64**|
-|-x UCG_PLANC_STARS_RC_HOP_LIMIT=|取值类型：unsigned取值范围：0~2^32-1默认值：255|可选参数，设置IB跳数限制/RoCEv2生存时间。应介于0和255之间。示例：**-x UCG_PLANC_STARS_RC_HOP_LIMIT=255**|
-|-x UCG_PLANC_STARS_RC_PATH_MTU=|取值类型：unsigned取值范围：default512102420484096默认值：default|可选参数，设置路径最大传输单元。default表示将为设备选择最佳MTU。示例：**-x UCG_PLANC_STARS_RC_PATH_MTU=1024**|
-|-x UCG_PLANC_STARS_RC_TIMEOUT=|取值类型：string，格式为<number>[s|us|ms|ns]取值范围：<number>为任意大于0的浮点数。默认值：1ms|可选参数，设置传输超时时间。示例：**-x UCG_PLANC_STARS_RC_TIMEOUT=1ms**|
-|-x UCG_PLANC_STARS_RC_RETRY_COUNT=|取值类型：unsigned取值范围：0~2^32-1默认值：7|可选参数，设置传输重试次数。示例：**-x UCG_PLANC_STARS_RC_RETRY_COUNT=7**|
-|-x UCG_PLANC_STARS_RC_RNR_TIMEOUT=|取值类型：string，格式为<number>[s|us|ms|ns]取值范围：<number>为任意大于0的浮点数。默认值：1ms|可选参数，设置RNR超时时间。示例：**-x UCG_PLANC_STARS_RC_RNR_TIMEOUT=1ms**|
-|-x UCG_PLANC_STARS_RC_RNR_RETRY_COUNT=|取值类型：unsigned取值范围：0~2^32-1默认值：7|可选参数，设置RNR重试次数。示例：**-x UCG_PLANC_STARS_RC_RNR_RETRY_COUNT=7**|
-|-x UCG_PLANC_STARS_RC_TX_CQ_MODERATION=|取值类型：unsigned取值范围：0~2^32-1默认值：64|可选参数，在不请求完成的情况下，允许发送WQE的最大数量。示例：**-x UCG_PLANC_STARS_RC_TX_CQ_MODERATION=64**|
-|-x UCG_PLANC_STARS_RC_TX_CQ_LEN=|取值类型：unsigned取值范围：0~2^32-1默认值：4096|可选参数，设置发送完成队列的长度。这限制了未完成的信号发送的总数。示例：**-x UCG_PLANC_STARS_RC_TX_CQ_LEN=4096**|
-|-x UCG_PLANC_STARS_RC_TX_MAX_WR=|取值类型：unsigned取值范围：0~2^32-1默认值：-1（即2^32-1）|可选参数，限制未完成的已发布工作请求的数量。实际限制为该值和TX队列长度之间的最小值。-1表示无限制。示例：**-x UCG_PLANC_STARS_RC_TX_MAX_WR=-1**|
-|-x UCG_PLANC_STARS_IB_RCACHE_MEM_PRIO=|取值类型：unsigned取值范围：0~2^32-1默认值：1000|可选参数，指定注册缓存内存事件优先级。示例：**-x UCG_PLANC_STARS_IB_RCACHE_MEM_PRIO=1000**|
-|-x UCG_PLANC_STARS_IB_RCACHE_OVERHEAD=|取值类型：string，格式为<number>[s|us|ms|ns]取值范围：<number>为任意大于0的浮点数。默认值：180ns|可选参数，指定注册缓存查找开销。示例：**-x UCG_PLANC_STARS_IB_RCACHE_OVERHEAD=180ns**|
-|-x UCG_PLANC_STARS_IB_RCACHE_ADDR_ALIGN=|取值类型：unsigned取值范围：0~2^32-1默认值：64|可选参数，指定注册地址对齐缓存。必须为2的幂次方，且介于64和系统页面大小之间。示例：**-x UCG_PLANC_STARS_IB_RCACHE_ADDR_ALIGN=64**|
-|-x UCG_PLANC_STARS_IB_REG_METHODS=|取值类型：string取值范围：rcache：用户空间注册缓存。odp：隐式按需分页。direct：直接注册。可以输入多种取值，以英文逗号分割，例如rcache,odp。默认值：rcache,odp,direct|可选参数，设置不同优先级的注册MR的方法。示例：**-x UCG_PLANC_STARS_IB_REG_METHODS=rcache,odp,direct**|
-|-x UCG_PLANC_STARS_IB_MEM_REG_OVERHEAD=|取值类型：string，格式为<number>[s|us|ms|ns]取值范围：<number>为任意大于0的浮点数。默认值：16us|可选参数，设置内存注册开销。示例：**-x UCG_PLANC_STARS_IB_MEM_REG_OVERHEAD=16us**|
-|-x UCG_PLANC_STARS_IB_MEM_REG_GROWTH=|取值类型：string，格式为<number>[s|us|ms|ns]取值范围：<number>为任意大于0的浮点数。默认值：0.06ns|可选参数，设置内存注册增长率。示例：**-x UCG_PLANC_STARS_IB_MEM_REG_GROWTH=0.1ns**|
-|-x UCG_PLANC_STARS_IB_ETH_PAUSE_ON=|取值类型：string取值范围：y：在以太网上开启Pause帧。n：在以太网上关闭Pause帧。默认值：y|可选参数，是否在以太网上启用Pause帧。Pause帧是一种在以太网家族计算机网络拥塞时暂时停止数据传输的机制。如果将此参数设置为“n”，则将取消IB传输资格，因为在与RoCE一起使用时，在有损结构上可能表现不佳。示例：**-x UCG_PLANC_STARS_IB_ETH_PAUSE_ON=y**|
-|-x UCG_PLANC_STARS_IB_ODP_NUMA_POLICY=|取值类型：string取值范围：default：不改变已有的策略。preferred：设置为MPOL_PREFERRED模式。bind：设置为MPOL_BIND模式。默认值：default|可选参数，设置重写ODP区域的NUMA策略，以避免额外的页迁移。MPOL_PREFERRED模式设置优先分配的节点。内核将首先尝试从此节点分配页面，如果首选节点可用内存不足，则回落到其他节点。MPOL_BIND模式指定一个严格的策略，限制内存分配给nodemask指定的节点。 如果nodemask指定了多个节点，则页面分配将来自具有足够空闲内存的节点，并且优先是离分配节点最近的节点。示例：**-x UCG_PLANC_STARS_IB_ODP_NUMA_POLICY=bind**|
-|-x UCG_PLANC_STARS_IB_ODP_MAX_SIZE=|取值类型：string取值范围：auto：自动检测是否按需分页。<number>[b|kb|mb|gb]：设置按需分页的最大内存区域大小为某一具体值。<number>取值范围为0~2^64-1。默认值：auto|可选参数，设置启用按需分页的最大内存区域大小。示例：**-x UCG_PLANC_STARS_IB_ODP_MAX_SIZE=16kb**|
-|-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET=|取值类型：string取值范围：y：接口子网内的地址可访问。n：所有远程RoCEv2 IP地址可从任何端口访问。默认值：n|可选参数，使用每个网络设备的本地IP地址和子网掩码，对RoCEv2报文进行路由，用于筛选端口的IB子网前缀，为空表示不进行筛选。示例：**-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET=y**|
-|-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET_PREFIX_LEN=|取值类型：string取值范围：auto：自动从设备地址检测子网前缀长度。inf：仅允许同一设备内的连接。<num>：为子网前缀指定数字比特位长度值。取值范围为0~32。默认值：auto|可选参数，使能UCX_IB_ROCE_LOCAL_SUBNET时，用于可达性检查的子网前缀长度，单位为比特。示例：**-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET_PREFIX_LEN=8**|
-|-x UCG_PLANC_STARS_SDMA_BW=|取值类型：string，格式为<number>[T|G|M|K]B|b[[p|/]s]取值范围：<number>为任意大于0的浮点数。默认值：16911MBs|可选参数，配置SDMA的带宽，用于数据发送时控制SDMA链路的分包大小，仅在Multi-Rail场景下生效，单链路下配置无意义。示例：**-x UCG_PLANC_STARS_SDMA_BW=10000MBs**|
-|-x UCX_RC_VERBS_TX_MIN_SGE=|取值类型：unsigned取值范围：0~2^32-1默认值：5|可选参数，在RC协议下发送WQE中要保留的SG条目数。示例：**-x UCX_RC_VERBS_TX_MIN_SGE=2**|
-|-x UCX_UD_VERBS_TX_MIN_SGE=|取值类型：unsigned取值范围：0~2^32-1默认值：5|可选参数，在UD协议下发送WQE中要保留的SG条目数。示例：**-x UCX_UD_VERBS_TX_MIN_SGE=1**|
-|-x UCX_SDMA_SHARED_CHANNEL_MODE=|取值类型：bool取值范围：y：开启共享通道模式。n：使用独立通道模式。默认值：y|可选参数，开启该功能后，支持SDMA使用共享通道。示例：**-x UCX_SDMA_SHARED_CHANNEL_MODE=y**|
-|-x UCG_PLANC_STARS_STREAM_DEPTH=|取值类型：int取值范围：4096~65535默认值：4096|可选参数，指定卸载队列深度。示例：**-x UCG_PLANC_STARS_STREAM_DEPTH=4096**|
-|-x UCG_PLANC_UCX_ALLGATHERV_DEFAULT_POLICY=|取值类型：bool取值范围：y：使用默认算法。n：使用优化算法。默认值：y|可选参数，指定Allgatherv算子使用优化算法（部分环境下可能不适用）。示例：**-x** **UCG_PLANC_UCX_ALLGATHERV_DEFAULT_POLICY=y**|
-|-x UCG_PLANC_UCX_ALLTOALLV_DEFAULT_POLICY=|取值类型：bool取值范围：y：使用默认算法。n：使用优化算法。默认值：y|可选参数，指定Alltoallv算子使用优化算法（部分环境下可能不适用）。示例：**-x** **UCG_PLANC_UCX_ALLTOALLV_DEFAULT_POLICY=y**|
+|Hyper MPI 25.0.0及以上版本命令参数| 取值                                                                                                                                                                                                              |参数说明|
+|--|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
+|-x UCG_PLANC_STARS_TLS=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>all</li><li>rc_acc</li><li>sdma_acc</li></ul></li><li>默认值：all</li></ul>                                                                                                |可选参数，指定卸载算法所用的传输协议。<br>示例：**-x UCG_PLANC_STARS_TLS=all**|
+|-x UCG_PLANC_STARS_NET_DEVICES=| <ul><li>取值类型：string</li><li>取值范围：当前设备上所有网卡。</li><li>默认值：all</li></ul>                                                                                                                                           |可选参数，指定卸载算法所用的网卡。<br>示例：**-x UCG_PLANC_STARS_NET_DEVICES=all**|
+|-x UCG_PLANC_STARS_SELF_DEVICES=| <ul><li>取值类型：string</li><li>取值范围：memory</li><li>默认值：memory</li></ul>                                                                                                                                            |可选参数，指定卸载算法所用的环回设备。<br>示例：**-x UCG_PLANC_STARS_SELF_DEVICES=memory**|
+|-x UCG_PLANC_STARS_MAX_RAILS=| <ul><li>取值类型：int</li><li>取值范围：1~9</li><li>默认值：1</li></ul>                                                                                                                                                       |可选参数，指定卸载算法最多使用的链路数。<br>示例：**-x** **UCG_PLANC_STARS_MAX_RAILS=1**|
+|-x UCG_PLANC_STARS_BCAST_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul> |可选参数，Bcast的算法参数。<br>示例：**-x UCG_PLANC_STARS_BCAST_ATTR=I:1**|
+|-x UCG_PLANC_STARS_IBCAST_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~4。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul> |可选参数，IBcast的算法参数。<br>示例：**-x UCG_PLANC_STARS_IBCAST_ATTR=I:1**|
+|-x UCG_PLANC_STARS_SCATTERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   |可选参数，Scatterv的算法参数。<br>示例：**-x UCG_PLANC_STARS_SCATTERV_ATTR=I:1**|
+|-x UCG_PLANC_STARS_ISCTTERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   |可选参数，IScatterv的算法参数。<br>示例：**-x UCG_PLANC_STARS_ISCATTERV_ATTR=I:1**|
+|-x UCG_PLANC_STARS_ALLGATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   |可选参数，Allgatherv的算法参数。<br>示例：**-x UCG_PLANC_STARS_ALLGATHERV_ATTR=I:1**|
+|-x UCG_PLANC_STARS_IALLGATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   |可选参数，IAllgatherv的算法参数。<br>示例：**-x UCG_PLANC_STARS_IALLGATHERV_ATTR=I:1**|
+|-x UCG_PLANC_STARS_ALLTOALLV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   |可选参数，Alltoallv的算法参数。<br>示例：**-x UCG_PLANC_STARS_ALLTOALLV_ATTR=I:1**|
+|-x UCG_PLANC_STARS_IALLTOALLV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   |可选参数，IAlltoallv的算法参数。<br>示例：**-x UCG_PLANC_STARS_IALLTOALLV_ATTR=I:1**|
+|-x UCG_PLANC_STARS_BARRIER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   |可选参数，Barrier的算法参数。<br>示例：**-x UCG_PLANC_STARS_BARRIER_ATTR=I:1**|
+|-x UCG_PLANC_STARS_IBARRIER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>   |可选参数，IBarrier的算法参数。<br>示例：**-x UCG_PLANC_STARS_IBARRIER_ATTR=I:1**|
+|-x UCG_PLANC_STARS_SCATTERV_KNTREE_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数，例如2~8。</li><li>默认值：2</li></ul>                                                                                                                    |可选参数，指定Scatterv的算法参数。<br>示例：**-x** **UCG_PLANC_STARS_SCATTERV_KNTREE_DEGREE=2**|
+|-x UCG_PLANC_STARS_BARRIER_FANIN_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数，例如2~8。</li><li>默认值：4</li></ul>                                                                                                                    |可选参数，指定Barrier_faninfanout的算法参数。<br>示例：**-x** **UCG_PLANC_STARS_BARRIER_FANIN_DEGREE=4**|
+|-x UCG_PLANC_STARS_BARRIER_FANOUT_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数，例如2~8。</li><li>默认值：2</li></ul>                                                                                                                    |可选参数，指定Barrier_faninfanout的算法参数。<br>示例：**-x** **UCG_PLANC_STARS_BARRIER_FANOUT_DEGREE=2**|
+|-x UCG_PLANC_STARS_SCATTERV_RUN_HPL=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：使用HPL模式运行。</li><li>n：使用通用模式运行。</li></ul></li><li>默认值：n</li></ul>                                                                                                     |可选参数，指定Scatterv的运行模式。<br>示例：**-x UCG_PLANC_STARS_SCATTERV_RUN_HPL=y**|
+|-x UCG_PLANC_STARS_RC_SEG_SIZE=| <ul><li>取值类型：size_t</li><li>取值范围：0~2^64-1</li><li>默认值：8256</li></ul>                                                                                                                                            |可选参数，设置弹性缓冲区大小。<br>示例：**-x** **UCG_PLANC_STARS_RC_SEG_SIZE=8256**|
+|-x UCG_PLANC_STARS_RC_TX_QUEUE_LEN=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：1024</li></ul>                                                                                                                                          |可选参数，设置QP中发送队列的长度。<br>示例：**-x UCG_PLANC_STARS_RC_TX_QUEUE_LEN=1024**|
+|-x UCG_PLANC_STARS_RC_TX_MIN_INLINE=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：64</li></ul>                                                                                                                                            |可选参数，设置在发送WQE时为内联数据保留的最小字节。<br>示例：**-x UCG_PLANC_STARS_RC_TX_MIN_INLINE=64**|
+|-x UCG_PLANC_STARS_RC_TX_INLINE_RESP=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：64</li></ul>                                                                                                                                            |可选参数，设置在发送WQE时为内联响应保留的字节。对于足够小的响应，比如原子操作和small reads，都会被以内联方式接收。<br>示例：**-x UCG_PLANC_STARS_RC_TX_INLINE_RESP=64**|
+|-x UCG_PLANC_STARS_RC_HOP_LIMIT=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：255</li></ul>                                                                                                                                           |可选参数，设置IB跳数限制/RoCEv2生存时间。应介于0和255之间。<br>示例：**-x UCG_PLANC_STARS_RC_HOP_LIMIT=255**|
+|-x UCG_PLANC_STARS_RC_PATH_MTU=| <ul><li>取值类型：unsigned</li><li>取值范围：<ul><li>default</li><li>512</li><li>1024</li><li>2048</li><li>4096</li></ul></li><li>默认值：default</li></ul>                                                                   |可选参数，设置路径最大传输单元。default表示将为设备选择最佳MTU。<br>示例：**-x UCG_PLANC_STARS_RC_PATH_MTU=1024**|
+|-x UCG_PLANC_STARS_RC_TIMEOUT=| <ul><li>取值类型：string，格式为\<number\>[s\|us\|ms\|ns]</li><li>取值范围：\<number\>为任意大于0的浮点数。</li><li>默认值：1ms</li></ul>                                                                                                   |可选参数，设置传输超时时间。<br>示例：**-x UCG_PLANC_STARS_RC_TIMEOUT=1ms**|
+|-x UCG_PLANC_STARS_RC_RETRY_COUNT=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：7</li></ul>                                                                                                                                             |可选参数，设置传输重试次数。<br>示例：**-x UCG_PLANC_STARS_RC_RETRY_COUNT=7**|
+|-x UCG_PLANC_STARS_RC_RNR_TIMEOUT=| <ul><li>取值类型：string，格式为\<number\>[s\|us\|ms\|ns]</li><li>取值范围：\<number\>为任意大于0的浮点数。</li><li>默认值：1ms</li></ul>                                                                                                   |可选参数，设置RNR超时时间。<br>示例：**-x UCG_PLANC_STARS_RC_RNR_TIMEOUT=1ms**|
+|-x UCG_PLANC_STARS_RC_RNR_RETRY_COUNT=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：7</li></ul>                                                                                                                                             |可选参数，设置RNR重试次数。<br>示例：**-x UCG_PLANC_STARS_RC_RNR_RETRY_COUNT=7**|
+|-x UCG_PLANC_STARS_RC_TX_CQ_MODERATION=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：64</li></ul>                                                                                                                                            |可选参数，在不请求完成的情况下，允许发送WQE的最大数量。<br>示例：**-x UCG_PLANC_STARS_RC_TX_CQ_MODERATION=64**|
+|-x UCG_PLANC_STARS_RC_TX_CQ_LEN=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：4096</li></ul>                                                                                                                                          |可选参数，设置发送完成队列的长度。这限制了未完成的信号发送的总数。<br>示例：**-x UCG_PLANC_STARS_RC_TX_CQ_LEN=4096**|
+|-x UCG_PLANC_STARS_RC_TX_MAX_WR=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：-1（即2^32-1）</li></ul>                                                                                                                                   |可选参数，限制未完成的已发布工作请求的数量。实际限制为该值和TX队列长度之间的最小值。-1表示无限制。<br>示例：**-x UCG_PLANC_STARS_RC_TX_MAX_WR=-1**|
+|-x UCG_PLANC_STARS_IB_RCACHE_MEM_PRIO=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：1000</li></ul>                                                                                                                                          |可选参数，指定注册缓存内存事件优先级。<br>示例：**-x UCG_PLANC_STARS_IB_RCACHE_MEM_PRIO=1000**|
+|-x UCG_PLANC_STARS_IB_RCACHE_OVERHEAD=| <ul><li>取值类型：string，格式为\<number\>[s\|us\|ms\|ns]</li><li>取值范围：\<number\>为任意大于0的浮点数。</li><li>默认值：180ns</li></ul>                                                                                                 |可选参数，指定注册缓存查找开销。<br>示例：**-x UCG_PLANC_STARS_IB_RCACHE_OVERHEAD=180ns**|
+|-x UCG_PLANC_STARS_IB_RCACHE_ADDR_ALIGN=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：64</li></ul>                                                                                                                                            |可选参数，指定注册地址对齐缓存。必须为2的幂次方，且介于64和系统页面大小之间。<br>示例：**-x UCG_PLANC_STARS_IB_RCACHE_ADDR_ALIGN=64**|
+|-x UCG_PLANC_STARS_IB_REG_METHODS=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>rcache：用户空间注册缓存。</li><li>odp：隐式按需分页。</li><li>direct：直接注册。</li></ul>可以输入多种取值，以英文逗号分割，例如rcache,odp。</li><li>默认值：rcache,odp,direct</li></ul>                              |可选参数，设置不同优先级的注册MR的方法。<br>示例：**-x UCG_PLANC_STARS_IB_REG_METHODS=rcache,odp,direct**|
+|-x UCG_PLANC_STARS_IB_MEM_REG_OVERHEAD=| <ul><li>取值类型：string，格式为\<number\>[s\|us\|ms\|ns]</li><li>取值范围：\<number\>为任意大于0的浮点数。</li><li>默认值：16us</li></ul>                                                                                                  |可选参数，设置内存注册开销。<br>示例：**-x UCG_PLANC_STARS_IB_MEM_REG_OVERHEAD=16us**|
+|-x UCG_PLANC_STARS_IB_MEM_REG_GROWTH=| <ul><li>取值类型：string，格式为\<number\>[s\|us\|ms\|ns]</li><li>取值范围：\<number\>为任意大于0的浮点数。</li><li>默认值：0.06ns</li></ul>                                                                                                |可选参数，设置内存注册增长率。<br>示例：**-x UCG_PLANC_STARS_IB_MEM_REG_GROWTH=0.1ns**|
+|-x UCG_PLANC_STARS_IB_ETH_PAUSE_ON=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：在以太网上开启Pause帧。</li><li>n：在以太网上关闭Pause帧。</li></ul></li><li>默认值：y</li></ul>                                                                                            |可选参数，是否在以太网上启用Pause帧。Pause帧是一种在以太网家族计算机网络拥塞时暂时停止数据传输的机制。如果将此参数设置为“n”，则将取消IB传输资格，因为在与RoCE一起使用时，在有损结构上可能表现不佳。<br>示例：**-x UCG_PLANC_STARS_IB_ETH_PAUSE_ON=y**|
+|-x UCG_PLANC_STARS_IB_ODP_NUMA_POLICY=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>default：不改变已有的策略。</li><li>preferred：设置为MPOL_PREFERRED模式。</li><li>bind：设置为MPOL_BIND模式。</li></ul></li><li>默认值：default</li></ul>                                          |可选参数，设置重写ODP区域的NUMA策略，以避免额外的页迁移。<br><ul><li>MPOL_PREFERRED模式设置优先分配的节点。内核将首先尝试从此节点分配页面，如果首选节点可用内存不足，则回落到其他节点。</li><li>MPOL_BIND模式指定一个严格的策略，限制内存分配给nodemask指定的节点。 如果nodemask指定了多个节点，则页面分配将来自具有足够空闲内存的节点，并且优先是离分配节点最近的节点。</li></ul><br>示例：**-x UCG_PLANC_STARS_IB_ODP_NUMA_POLICY=bind**|
+|-x UCG_PLANC_STARS_IB_ODP_MAX_SIZE=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>auto：自动检测是否按需分页。</li><li>\<number\>[b\|kb\|mb\|gb]：设置按需分页的最大内存区域大小为某一具体值。\<number\>取值范围为0~2^64-1。</li></ul></li><li>默认值：auto</li></ul>                                 |可选参数，设置启用按需分页的最大内存区域大小。<br>示例：**-x UCG_PLANC_STARS_IB_ODP_MAX_SIZE=16kb**|
+|-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：接口子网内的地址可访问。</li><li>n：所有远程RoCEv2 IP地址可从任何端口访问。</li></ul></li><li>默认值：n</li></ul>                                                                                    |可选参数，使用每个网络设备的本地IP地址和子网掩码，对RoCEv2报文进行路由，用于筛选端口的IB子网前缀，为空表示不进行筛选。<br>示例：**-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET=y**|
+|-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET_PREFIX_LEN=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>auto：自动从设备地址检测子网前缀长度。</li><li>inf：仅允许同一设备内的连接。</li><li><num>：为子网前缀指定数字比特位长度值。取值范围为0~32。</li></ul></li><li>默认值：auto</li></ul>                                           |可选参数，使能UCX_IB_ROCE_LOCAL_SUBNET时，用于可达性检查的子网前缀长度，单位为比特。<br>示例：**-x UCG_PLANC_STARS_RC_ROCE_LOCAL_SUBNET_PREFIX_LEN=8**|
+|-x UCG_PLANC_STARS_SDMA_BW=| <ul><li>取值类型：string，格式为\<number\>[T\|G\|M\|K]B\|b[[p\|/]s]</li><li>取值范围：\<number\>为任意大于0的浮点数。</li><li>默认值：16911MBs</li></ul>                                                                                    |可选参数，配置SDMA的带宽，用于数据发送时控制SDMA链路的分包大小，仅在Multi-Rail场景下生效，单链路下配置无意义。<br>示例：**-x UCG_PLANC_STARS_SDMA_BW=10000MBs**|
+|-x UCX_RC_VERBS_TX_MIN_SGE=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：5</li></ul>                                                                                                                                             |可选参数，在RC协议下发送WQE中要保留的SG条目数。<br>示例：**-x UCX_RC_VERBS_TX_MIN_SGE=2**|
+|-x UCX_UD_VERBS_TX_MIN_SGE=| <ul><li>取值类型：unsigned</li><li>取值范围：0~2^32-1</li><li>默认值：5</li></ul>                                                                                                                                             |可选参数，在UD协议下发送WQE中要保留的SG条目数。<br>示例：**-x UCX_UD_VERBS_TX_MIN_SGE=1**|
+|-x UCX_SDMA_SHARED_CHANNEL_MODE=| <ul><li>取值类型：bool</li><li>取值范围：<ul><li>y：开启共享通道模式。</li><li>n：使用独立通道模式。</li></ul></li><li>默认值：y</li></ul>                                                                                                        |可选参数，开启该功能后，支持SDMA使用共享通道。<br>示例：**-x UCX_SDMA_SHARED_CHANNEL_MODE=y**|
+|-x UCG_PLANC_STARS_STREAM_DEPTH=| <ul><li>取值类型：int</li><li>取值范围：4096~65535</li><li>默认值：4096</li></ul>                                                                                                                                             |可选参数，指定卸载队列深度。<br>示例：**-x UCG_PLANC_STARS_STREAM_DEPTH=4096**|
+|-x UCG_PLANC_UCX_ALLGATHERV_DEFAULT_POLICY=| <ul><li>取值类型：bool</li><li>取值范围：<ul><li>y：使用默认算法。</li><li>n：使用优化算法。</li></ul></li><li>默认值：y</li></ul>                                                                                                            |可选参数，指定Allgatherv算子使用优化算法（部分环境下可能不适用）。<br>示例：**-x** **UCG_PLANC_UCX_ALLGATHERV_DEFAULT_POLICY=y**|
+|-x UCG_PLANC_UCX_ALLTOALLV_DEFAULT_POLICY=| <ul><li>取值类型：bool</li><li>取值范围：<ul><li>y：使用默认算法。</li><li>n：使用优化算法。</li></ul></li><li>默认值：y</li></ul>                                                                                                            |可选参数，指定Alltoallv算子使用优化算法（部分环境下可能不适用）。<br>示例：**-x** **UCG_PLANC_UCX_ALLTOALLV_DEFAULT_POLICY=y**|
 
 
 ### Hyper MPI 2.4.3及以上版本命令参数<a name="ZH-CN_TOPIC_0000002533333101"></a>
@@ -2194,9 +2139,9 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 **表 1**  Hyper MPI 2.4.3及以上版本命令参数
 
-|Hyper MPI 2.4.3及以上版本命令参数|取值|参数说明|
-|--|--|--|
-|-x UCG_PLANC_ALLTOALLV_ALGO_SELECT=|取值类型：string取值范围：y：开启Alltoallv小包场景下算法自动切换功能。n：关闭Alltoallv小包场景下算法自动切换功能。默认值：n|可选参数，开启该功能后，当不指定Alltoallv算法时，在256字节及以下的小包场景下切换为性能更好的Node-aware Plummer算法；关闭该功能后，不进行算法切换。示例：**-x UCG_PLANC_ALLTOALLV_ALGO_SELECT=y**|
+|Hyper MPI 2.4.3及以上版本命令参数| 取值                                                                                                                                           |参数说明|
+|--|----------------------------------------------------------------------------------------------------------------------------------------------|--|
+|-x UCG_PLANC_ALLTOALLV_ALGO_SELECT=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：开启Alltoallv小包场景下算法自动切换功能。</li><li>n：关闭Alltoallv小包场景下算法自动切换功能。</li></ul></li><li>默认值：n</li></ul>   |可选参数，开启该功能后，当不指定Alltoallv算法时，在256字节及以下的小包场景下切换为性能更好的Node-aware Plummer算法；关闭该功能后，不进行算法切换。<br>示例：**-x UCG_PLANC_ALLTOALLV_ALGO_SELECT=y**|
 
 
 ### Hyper MPI 1.3.*及以上版本命令参数<a name="ZH-CN_TOPIC_0000002533293149"></a>
@@ -2207,50 +2152,50 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 **表 1**  Hyper MPI 1.3.*版本命令参数
 
-|Hyper MPI 1.3.*版本命令参数|取值|参数说明|
-|--|--|--|
-|-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数，例如2~8。默认值：8|可选参数，Allreduce算法的算法序号为5、6、7和8时的参数。示例：**-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTER_DEGREE=8**|
-|-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数，例如2~8。默认值：8|可选参数，Allreduce算法的算法序号为5、6、7和8时的参数。示例：**-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTER_DEGREE=8**|
-|-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：8|可选参数，Allreduce算法的算法序号为7和8时的参数。示例：**-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTRA_DEGREE=2**|
-|-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：4|可选参数，Allreduce算法的算法序号为7和8时的参数。示例：**-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTRA_DEGREE=4**|
-|-x UCG_PLANC_UCX_BARRIER_FANOUT_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数，例如2~8。默认值：8|可选参数，Barrier算法的算法序号为4、5、6和7时的参数。示例：**-x UCG_PLANC_UCX_BARRIER_FANOUT_INTER_DEGREE=8**|
-|-x UCG_PLANC_UCX_BARRIER_FANIN_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数，例如2~8。默认值：8|可选参数，Barrier算法的算法序号为4、5、6和7时的参数。示例：**-x UCG_PLANC_UCX_BARRIER_FANIN_INTER_DEGREE=8**|
-|-x UCG_PLANC_UCX_BARRIER_FANOUT_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：2|可选参数，Barrier算法的算法序号为6和7时的参数。示例：**-x UCG_PLANC_UCX_BARRIER_FANOUT_INTRA_DEGREE=2**|
-|-x UCG_PLANC_UCX_BARRIER_FANIN_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：4|可选参数，Barrier算法的算法序号为6和7时的参数。示例：**-x UCG_PLANC_UCX_BARRIER_FANIN_INTRA_DEGREE=8**|
-|-x UCG_PLANC_UCX_BCAST_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~14。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Bcast的算法参数。示例：**-x UCG_PLANC_UCX_BCAST_ATTR=I:4**|
-|-x UCG_PLANC_UCX_ALLREDUCE_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~14。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Allreduce的算法参数。示例：**-x UCG_PLANC_UCX_ALLREDUCE_ATTR=I:7**|
-|-x UCG_PLANC_UCX_BARRIER_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~10。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Barrier的算法参数。示例：**-x UCG_PLANC_UCX_BARRIER_ATTR=I:1**|
-|-x UCG_PLANC_UCX_ALLTOALLV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1或2。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Alltoallv的算法参数。示例：**-x UCG_PLANC_UCX_ ALLTOALLV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_ALLGATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~6。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Allgatherv的算法参数。示例：**-x UCG_PLANC_UCX_ ALLGATHERV_ATTR=I:3**|
-|-x UCG_PLANC_UCX_SCATTERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1~3。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv的算法参数。示例：**-x UCG_PLANC_UCX_ SCATTERV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_GATHERV_ATTR=|取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。取值范围：id：必填，1。score：选填，任意自然数。start：选填，任意自然数。end：选填，任意自然数。默认值：无固定值，根据生效规则调节赋值。|可选参数，Gatherv的算法参数。示例：**-x UCG_PLANC_UCX_ GATHERV_ATTR=I:1**|
-|-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数，例如2~8。默认值：8|可选参数，Bcast算法的算法序号为3和4时的参数。示例：**-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTER_DEGREE=8**|
-|-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：2|可选参数，Bcast算法的算法序号为4时的参数。示例：**-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTRA_DEGREE=2**|
-|-x UCG_PLANC_UCX_REDUCE_KNTREE_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：2|可选参数，Allreduce算法的算法序号为2、3、5、6、7和8时的参数。示例：**-x UCG_PLANC_UCX_REDUCE_KNTREE_DEGREE=2**|
-|-x UCG_PLANC_UCX_SCATTERV_KNTREE_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数，例如2~8。默认值：2|可选参数，Scatterv算法的算法序号为2时的参数。示例：**-x UCG_PLANC_UCX_SCATTERV_KNTREE_DEGREE=2**|
-|-x UCG_PLANC_UCX_SCATTERV_MIN_SEND_BATCH=|取值类型：int取值范围：任意自然数默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv算法的算法序号为1时，发送批处理模式的最小边界值。示例：**-x UCG_PLANC_UCX_SCATTERV_MIN_SEND_BATCH=1**|
-|-x UCG_PLANC_UCX_SCATTERV_MAX_SEND_BATCH=|取值类型：int取值范围：任意自然数默认值：无固定值，根据生效规则调节赋值。|可选参数，Scatterv算法的算法序号为1时，发送批处理模式的最大边界值。示例：**-x UCG_PLANC_UCX_SCATTERV_MIN_SEND_BATCH=1**|
-|-x UCG_PLANC_UCX_NPOLLS=|取值类型：int取值范围：任意自然数默认值：3|可选参数，P2P请求测试UCP进度轮询周期数。示例：**-x UCG_PLANC_UCX_NPOLLS=3**在涉及原子操作的单边请求（例如osu的benchmark：osu_get_acc_latency/osu_acc_latency）场景中，可通过减小该值（例如设置为0），提高性能。|
-|-x UCG_PLANC_UCX_USE_OOB=|取值类型：string取值范围：y或yes：强制开启n或no：关闭默认值：yes|可选参数，复用ompi pml ucx链路。示例：**-x UCG_PLANC_UCX_USE_OOB=yes**|
-|-x UCG_USE_MT_MUTEX=|取值类型：string取值范围：y：使用mutex锁n：使用spinlock锁默认值：n|可选参数，在UCG中支持多线程的锁的实现方式。示例：**-x UCG_USE_MT_MUTEX=n**|
-|-x UCG_LOG_LEVEL=|取值类型：string取值范围：fatal：错误，程序会立即终止。error：错误信息。warn：告警信息。info：提示信息。debug：调试信息。trace：详细调试信息。日志级别fatal>error>warn>info>debug>trace，级别越低，打印的日志信息越详细，例如设置为warn，则会打印fatal、error和warn级别的日志信息。默认值：warn|可选参数，指定UCG日志级别。示例：**-x UCG_LOG_LEVEL=warn**|
-|-x UCG_PLANC_UCX_PLANM=|取值类型：string取值范围：all：所有组件包含闭源库none：不使用闭源库hicoll：使用闭源组件hicoll默认值：all|可选参数，是否加载闭源库。示例：**-x UCG_PLANC_UCX_PLANM=all**|
-|-x UCG_PLANC_UCX_ALLREDUCE_NUM_NAP_GROUP=|取值类型：int取值范围：任意正整数默认值：1|可选参数，Allreduce算法的算法序号为11时的参数。示例：**-x UCG_PLANC_UCX_ALLREDUCE_NUM_NAP_GROUP=1**|
-|-x UCG_PLANC_UCX_BARRIER_NUM_NAP_GROUP=|取值类型：int取值范围：任意正整数默认值：1|可选参数，Barrier算法的算法序号为10时的参数。示例：**-x UCG_PLANC_UCX_BARRIER_NUM_NAP_GROUP=1**|
-|-x UCG_PLANC_UCX_BCAST_ESBT_BLOCKS=|取值类型：int取值范围：任意自然数默认值：0|可选参数，Bcast算法的算法序号为9时的参数。示例：**-x UCG_PLANC_UCX_BCAST_ESBT_BLOCKS=0**|
-|-x UCG_PLANC_UCX_ALLTOALLV_MIN_SEND_BATCH=|取值类型：int取值范围：任意自然数默认值：无固定值，根据生效规则调节赋值。|可选参数，Alltoallv算法的算法序号为1时的参数，发送批处理模式的最小边界值。示例：**-x UCG_PLANC_UCX_ALLTOALLV_MIN_SEND_BATCH=0**|
-|-x UCG_PLANC_UCX_ALLTOALLV_MAX_SEND_BATCH=|取值类型：int取值范围：任意自然数默认值：无固定值，根据生效规则调节赋值。|可选参数，Alltoallv算法的算法序号为1时的参数，发送批处理模式的最大边界值。示例：**-x UCG_PLANC_UCX_ALLTOALLV_MAX_SEND_BATCH=1**|
-|-x UCG_PLANC_UCX_REDUCE_CONSISTENCY=|取值类型：string取值范围：y：保证allreduce结果一致性n：不保证allreduce结果一致性默认值：n|可选参数，UCG中Allreduce结果是否保证一致性。示例：**-x UCG_PLANC_UCX_REDUCE_CONSISTENCY=n**|
-|--mca coll_ucg_priority|取值类型：int取值范围：任意自然数默认值：90|可选参数，Hyper MPI调用UCG模块的优先级，值越大，优先级越高。示例：**--mca coll_ucg_priority 90**|
-|--mca coll_ucg_verbose|取值类型：int取值范围：任意自然数默认值：2|可选参数，UCG组件的日志详细程度。示例：**--mca coll_ucg_verbose 2**|
-|--mca coll_ucg_max_rcache_size|取值类型：int取值范围：任意自然数默认值：10|可选参数，coll ucg组件的请求cache大小。示例：**--mca coll_ucg_max_rcache_size 10**|
-|--mca coll_ucg_disable_coll|取值类型：string取值范围：集合名称，多个集合名称之间用英文逗号（,）间隔，例如allreduce,bcast。默认值：无|可选参数，运行Hyper MPI作业时，禁用的Hyper MPI优化后的集合操作。示例：**--mca coll_ucg_disable_coll barrier,bcast**|
-|--mca topo_tpm_enable|取值类型：int取值范围：0：关闭1：开启默认值：0|可选参数，是否使用进程排布功能。示例：**--mca topo_tpm_enable 0**|
-|--mca pmix_pmix3x_wait_time|取值类型：long，单位为s取值范围：除0以外的任意自然数默认值：5|可选参数，Client端进程等待Server端返回处理结果的时间。示例：**--mca pmix_pmix3x_wait_time 5**|
-|-x UCX_UD_VERBS_MIN_PENDING_TICK|取值类型：double单位可为s/ms/us/ns，默认单位为s取值范围：任意大于0的实数默认值：3s|可选参数，调度器的最小挂起时间，防止UD VERBS协议下因调度器挂起导致误报超时。示例：**-x UCX_UD_VERBS_MIN_PENDING_TICK=2s**|
-|-x UCX_UD_MLX5_MIN_PENDING_TICK|取值类型：double单位可为s/ms/us/ns，默认单位为s取值范围：任意大于0的实数默认值：3s|可选参数，调度器的最小挂起时间，防止UD MLX5协议下因调度器挂起导致误报超时。示例：**-x UCX_UD_MLX5_MIN_PENDING_TICK=2s**|
-|-x UCX_MIN_PENDING_TIME|取值类型：double单位可为s/ms/us/ns，默认单位为s取值范围：任意大于0的实数默认值：3s|可选参数，调度器的最小挂起时间，防止ucp request超时检测中因调度器挂起导致误报超时。示例：**-x UCX_MIN_PENDING_TIME=2s**|
-|-x UCX_REQ_TIMEOUT|取值类型：double单位可为s/ms/us/ns，默认单位为s取值范围：任意大于0的实数默认值：600s|可选参数，ucp request超时检测的超时阈值，当点对点通信请求未完成时间超过该阈值时给出超时报警。示例：**-x  UCX_REQ_TIMEOUT=100s**|
+|Hyper MPI 1.3.*版本命令参数| 取值                                                                                                                                                                                                                                                                                                |参数说明|
+|--|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
+|-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTER_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数，例如2~8。</li><li>默认值：8</li></ul>                                                                                                                                                                                                      |可选参数，Allreduce算法的算法序号为5、6、7和8时的参数。<br>示例：**-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTER_DEGREE=8**|
+|-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTER_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数，例如2~8。</li><li>默认值：8</li></ul>                                                                                                                                                                                                      |可选参数，Allreduce算法的算法序号为5、6、7和8时的参数。<br>示例：**-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTER_DEGREE=8**|
+|-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTRA_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数，例如2~8。</li><li>默认值：8</li></ul>                                                                                                                                                                                                      |可选参数，Allreduce算法的算法序号为7和8时的参数。<br>示例：**-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTRA_DEGREE=2**|
+|-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTRA_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数，例如2~8。</li><li>默认值：4</li></ul>                                                                                                                                                                                                      |可选参数，Allreduce算法的算法序号为7和8时的参数。<br>示例：**-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTRA_DEGREE=4**|
+|-x UCG_PLANC_UCX_BARRIER_FANOUT_INTER_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数，例如2~8。</li><li>默认值：8</li></ul>                                                                                                                                                                                                      |可选参数，Barrier算法的算法序号为4、5、6和7时的参数。<br>示例：**-x UCG_PLANC_UCX_BARRIER_FANOUT_INTER_DEGREE=8**|
+|-x UCG_PLANC_UCX_BARRIER_FANIN_INTER_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数，例如2~8。</li><li>默认值：8</li></ul>                                                                                                                                                                                                      |可选参数，Barrier算法的算法序号为4、5、6和7时的参数。<br>示例：**-x UCG_PLANC_UCX_BARRIER_FANIN_INTER_DEGREE=8**|
+|-x UCG_PLANC_UCX_BARRIER_FANOUT_INTRA_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数，例如2~8。</li><li>默认值：2</li></ul>                                                                                                                                                                                                      |可选参数，Barrier算法的算法序号为6和7时的参数。<br>示例：**-x UCG_PLANC_UCX_BARRIER_FANOUT_INTRA_DEGREE=2**|
+|-x UCG_PLANC_UCX_BARRIER_FANIN_INTRA_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数，例如2~8。</li><li>默认值：4</li></ul>                                                                                                                                                                                                      |可选参数，Barrier算法的算法序号为6和7时的参数。<br>示例：**-x UCG_PLANC_UCX_BARRIER_FANIN_INTRA_DEGREE=8**|
+|-x UCG_PLANC_UCX_BCAST_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~14。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                  |可选参数，Bcast的算法参数。<br>示例：**-x UCG_PLANC_UCX_BCAST_ATTR=I:4**|
+|-x UCG_PLANC_UCX_ALLREDUCE_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~14。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                  |可选参数，Allreduce的算法参数。<br>示例：**-x UCG_PLANC_UCX_ALLREDUCE_ATTR=I:7**|
+|-x UCG_PLANC_UCX_BARRIER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~10。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                  |可选参数，Barrier的算法参数。<br>示例：**-x UCG_PLANC_UCX_BARRIER_ATTR=I:1**|
+|-x UCG_PLANC_UCX_ALLTOALLV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1或2。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                   |可选参数，Alltoallv的算法参数。<br>示例：**-x UCG_PLANC_UCX_ ALLTOALLV_ATTR=I:1**|
+|-x UCG_PLANC_UCX_ALLGATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~6。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                   |可选参数，Allgatherv的算法参数。<br>示例：**-x UCG_PLANC_UCX_ ALLGATHERV_ATTR=I:3**|
+|-x UCG_PLANC_UCX_SCATTERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~3。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                   |可选参数，Scatterv的算法参数。<br>示例：**-x UCG_PLANC_UCX_ SCATTERV_ATTR=I:1**|
+|-x UCG_PLANC_UCX_GATHERV_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                     |可选参数，Gatherv的算法参数。<br>示例：**-x UCG_PLANC_UCX_ GATHERV_ATTR=I:1**|
+|-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTER_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数，例如2~8。</li><li>默认值：8</li></ul>                                                                                                                                                                                                      |可选参数，Bcast算法的算法序号为3和4时的参数。<br>示例：**-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTER_DEGREE=8**|
+|-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTRA_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数，例如2~8。</li><li>默认值：2</li></ul>                                                                                                                                                                                                      |可选参数，Bcast算法的算法序号为4时的参数。<br>示例：**-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTRA_DEGREE=2**|
+|-x UCG_PLANC_UCX_REDUCE_KNTREE_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数，例如2~8。</li><li>默认值：2</li></ul>                                                                                                                                                                                                      |可选参数，Allreduce算法的算法序号为2、3、5、6、7和8时的参数。<br>示例：**-x UCG_PLANC_UCX_REDUCE_KNTREE_DEGREE=2**|
+|-x UCG_PLANC_UCX_SCATTERV_KNTREE_DEGREE=| <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数，例如2~8。</li><li>默认值：2</li></ul>                                                                                                                                                                                                      |可选参数，Scatterv算法的算法序号为2时的参数。<br>示例：**-x UCG_PLANC_UCX_SCATTERV_KNTREE_DEGREE=2**|
+|-x UCG_PLANC_UCX_SCATTERV_MIN_SEND_BATCH=| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                                                                                                                                                        |可选参数，Scatterv算法的算法序号为1时，发送批处理模式的最小边界值。<br>示例：**-x UCG_PLANC_UCX_SCATTERV_MIN_SEND_BATCH=1**|
+|-x UCG_PLANC_UCX_SCATTERV_MAX_SEND_BATCH=| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                                                                                                                                                        |可选参数，Scatterv算法的算法序号为1时，发送批处理模式的最大边界值。<br>示例：**-x UCG_PLANC_UCX_SCATTERV_MAX_SEND_BATCH=1**|
+|-x UCG_PLANC_UCX_NPOLLS=| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：3</li></ul>                                                                                                                                                                                                                                       |可选参数，P2P请求测试UCP进度轮询周期数。<br>示例：**-x UCG_PLANC_UCX_NPOLLS=3**<br>在涉及原子操作的单边请求（例如osu的benchmark：osu_get_acc_latency/osu_acc_latency）场景中，可通过减小该值（例如设置为0），提高性能。|
+|-x UCG_PLANC_UCX_USE_OOB=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>y或yes：强制开启</li><li>n或no：关闭</li></ul></li><li>默认值：yes</li></ul>                                                                                                                                                                                           |可选参数，复用ompi pml ucx链路。<br>示例：**-x UCG_PLANC_UCX_USE_OOB=yes**|
+|-x UCG_USE_MT_MUTEX=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：使用mutex锁</li><li>n：使用spinlock锁</li></ul></li><li>默认值：n</li></ul>                                                                                                                                                                                       |可选参数，在UCG中支持多线程的锁的实现方式。<br>示例：**-x UCG_USE_MT_MUTEX=n**|
+|-x UCG_LOG_LEVEL=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>fatal：错误，程序会立即终止。</li><li>error：错误信息。</li><li>warn：告警信息。</li><li>info：提示信息。</li><li>debug：调试信息。</li><li>trace：详细调试信息。</li></ul>日志级别fatal>error>warn>info>debug>trace，级别越低，打印的日志信息越详细，例如设置为warn，则会打印fatal、error和warn级别的日志信息。</li><li>默认值：warn</li></ul>   |可选参数，指定UCG日志级别。<br>示例：**-x UCG_LOG_LEVEL=warn**|
+|-x UCG_PLANC_UCX_PLANM=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>all：所有组件包含闭源库</li><li>none：不使用闭源库</li><li>hicoll：使用闭源组件hicoll</li></ul></li><li>默认值：all</li></ul>                                                                                                                                                        |可选参数，是否加载闭源库。<br>示例：**-x UCG_PLANC_UCX_PLANM=all**|
+|-x UCG_PLANC_UCX_ALLREDUCE_NUM_NAP_GROUP=| <ul><li>取值类型：int</li><li>取值范围：任意正整数</li><li>默认值：1</li></ul>                                                                                                                                                                                                                                       |可选参数，Allreduce算法的算法序号为11时的参数。<br>示例：**-x UCG_PLANC_UCX_ALLREDUCE_NUM_NAP_GROUP=1**|
+|-x UCG_PLANC_UCX_BARRIER_NUM_NAP_GROUP=| <ul><li>取值类型：int</li><li>取值范围：任意正整数</li><li>默认值：1</li></ul>                                                                                                                                                                                                                                       |可选参数，Barrier算法的算法序号为10时的参数。<br>示例：**-x UCG_PLANC_UCX_BARRIER_NUM_NAP_GROUP=1**|
+|-x UCG_PLANC_UCX_BCAST_ESBT_BLOCKS=| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：0</li></ul>                                                                                                                                                                                                                                       |可选参数，Bcast算法的算法序号为9时的参数。<br>示例：**-x UCG_PLANC_UCX_BCAST_ESBT_BLOCKS=0**|
+|-x UCG_PLANC_UCX_ALLTOALLV_MIN_SEND_BATCH=| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                                                                                                                                                        |可选参数，Alltoallv算法的算法序号为1时的参数，发送批处理模式的最小边界值。<br>示例：**-x UCG_PLANC_UCX_ALLTOALLV_MIN_SEND_BATCH=0**|
+|-x UCG_PLANC_UCX_ALLTOALLV_MAX_SEND_BATCH=| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                                                                                                                                                                                        |可选参数，Alltoallv算法的算法序号为1时的参数，发送批处理模式的最大边界值。<br>示例：**-x UCG_PLANC_UCX_ALLTOALLV_MAX_SEND_BATCH=1**|
+|-x UCG_PLANC_UCX_REDUCE_CONSISTENCY=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：保证allreduce结果一致性</li><li>n：不保证allreduce结果一致性</li></ul></li><li>默认值：n</li></ul>                                                                                                                                                                         |可选参数，UCG中Allreduce结果是否保证一致性。<br>示例：**-x UCG_PLANC_UCX_REDUCE_CONSISTENCY=n**|
+|--mca coll_ucg_priority| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：90</li></ul>                                                                                                                                                                                                                                      |可选参数，Hyper MPI调用UCG模块的优先级，值越大，优先级越高。<br>示例：**--mca coll_ucg_priority 90**|
+|--mca coll_ucg_verbose| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：2</li></ul>                                                                                                                                                                                                                                       |可选参数，UCG组件的日志详细程度。<br>示例：**--mca coll_ucg_verbose 2**|
+|--mca coll_ucg_max_rcache_size| <ul><li>取值类型：int</li><li>取值范围：任意自然数</li><li>默认值：10</li></ul>                                                                                                                                                                                                                                      |可选参数，coll ucg组件的请求cache大小。<br>示例：**--mca coll_ucg_max_rcache_size 10**|
+|--mca coll_ucg_disable_coll| <ul><li>取值类型：string</li><li>取值范围：集合名称，多个集合名称之间用英文逗号（,）间隔，例如allreduce,bcast。</li><li>默认值：无</li></ul>                                                                                                                                                                                               |可选参数，运行Hyper MPI作业时，禁用的Hyper MPI优化后的集合操作。<br>示例：**--mca coll_ucg_disable_coll barrier,bcast**|
+|--mca topo_tpm_enable| <ul><li>取值类型：int</li><li>取值范围：<ul><li>0：关闭</li><li>1：开启</li></ul></li><li>默认值：0</li></ul>                                                                                                                                                                                                         |可选参数，是否使用进程排布功能。<br>示例：**--mca topo_tpm_enable 0**|
+|--mca pmix_pmix3x_wait_time| <ul><li>取值类型：long，单位为s</li><li>取值范围：除0以外的任意自然数</li><li>默认值：5</li></ul>                                                                                                                                                                                                                            |可选参数，Client端进程等待Server端返回处理结果的时间。<br>示例：**--mca pmix_pmix3x_wait_time 5**|
+|-x UCX_UD_VERBS_MIN_PENDING_TICK| <ul><li>取值类型：double单位可为s/ms/us/ns，默认单位为s</li><li>取值范围：任意大于0的实数</li><li>默认值：3s</li></ul>                                                                                                                                                                                                           |可选参数，调度器的最小挂起时间，防止UD VERBS协议下因调度器挂起导致误报超时。<br>示例：**-x UCX_UD_VERBS_MIN_PENDING_TICK=2s**|
+|-x UCX_UD_MLX5_MIN_PENDING_TICK| <ul><li>取值类型：double单位可为s/ms/us/ns，默认单位为s</li><li>取值范围：任意大于0的实数</li><li>默认值：3s</li></ul>                                                                                                                                                                                                           |可选参数，调度器的最小挂起时间，防止UD MLX5协议下因调度器挂起导致误报超时。<br>示例：**-x UCX_UD_MLX5_MIN_PENDING_TICK=2s**|
+|-x UCX_MIN_PENDING_TIME| <ul><li>取值类型：double单位可为s/ms/us/ns，默认单位为s</li><li>取值范围：任意大于0的实数</li><li>默认值：3s</li></ul>                                                                                                                                                                                                           |可选参数，调度器的最小挂起时间，防止ucp request超时检测中因调度器挂起导致误报超时。<br>示例：**-x UCX_MIN_PENDING_TIME=2s**|
+|-x UCX_REQ_TIMEOUT| <ul><li>取值类型：double单位可为s/ms/us/ns，默认单位为s</li><li>取值范围：任意大于0的实数</li><li>默认值：600s</li></ul>                                                                                                                                                                                                         |可选参数，ucp request超时检测的超时阈值，当点对点通信请求未完成时间超过该阈值时给出超时报警。<br>示例：**-x  UCX_REQ_TIMEOUT=100s**|
 
 
 ### Hyper MPI 1.2.*及以下版本命令参数<a name="ZH-CN_TOPIC_0000002501533102"></a>
@@ -2264,17 +2209,16 @@ Hyper MPI在支持1.3.*版本命令参数的基础上兼容1.2.*及以下版本�
 
     **表 1**  生效规则
 
-|1.3.*版本命令参数|1.2.*及以下版本命令参数|生效值|合法|不合法|合法|不合法|生效值|
-|--|--|--|--|--|--|--|--|
-|√|-|√|-|1.3.*版本命令参数的值|
-|√|-|-|√|1.3.*版本命令参数的值|
-|-|√|√|-|1.2.*及以下版本命令参数的值|
-|-|√|-|√|1.3.*版本命令参数的默认值|
-|√|-|-|-|1.3.*版本命令参数的值|
-|-|√|-|-|1.3.*版本命令参数的默认值|
-|-|-|√|-|1.2.*及以下版本命令参数的值|
-|-|-|-|√|1.3.*版本命令参数的默认值|
-
+    | 1.3.*版本命令参数：合法 | 1.3.*版本命令参数：不合法 | 1.2.*及以下版本命令参数：合法 | 1.2.*及以下版本命令参数：不合法 |生效值|
+    |----------------|-------------------------------|----------------------|--------------------|--|
+    | √              | -                             | √                    | -                  |1.3.*版本命令参数的值|
+    | √              | -                             | -                    | √                  |1.3.*版本命令参数的值|
+    | -              | √                             | √                    | -                  |1.2.*及以下版本命令参数的值|
+    | -              | √                             | -                    | √                  |1.3.*版本命令参数的默认值|
+    | √              | -                             | -                    | -                  |1.3.*版本命令参数的值|
+    | -              | √                             | -                    | -                  |1.3.*版本命令参数的默认值|
+    | -              | -                             | √                    | -                  |1.2.*及以下版本命令参数的值|
+    | -              | -                             | -                    | √                  |1.3.*版本命令参数的默认值|
 
 -   如果手动为Hyper MPI命令参数赋值，生效规则如下：
     -   同时为1.3.*版本命令参数和1.2.*及以下版本命令参数赋值，且值均合法，则生效值为1.3.*版本命令参数的值。
@@ -2295,23 +2239,23 @@ Hyper MPI在支持1.3.*版本命令参数的基础上兼容1.2.*及以下版本�
 
 **表 2**  1.2.*及以下版本命令参数及其与1.3.*版本命令参数之间转换关系
 
-|Hyper MPI 1.2.*及以下版本命令参数|Hyper MPI 1.3.*版本命令参数|取值|参数说明|
-|--|--|--|--|
-|-x UCX_BUILTIN_DEGREE_INTER_FANOUT=|-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数。默认值：8|可选参数，表示算法使用的节点间K项树的扇出值。具体算法如下：Allreduce算法的算法序号为7和8时的参数。Barrier算法的算法序号为6和7时的参数。Bcast算法的算法序号为4时的参数。示例：**-x UCX_BUILTIN_DEGREE_INTER_FANOUT=8**|
-|-x UCX_BUILTIN_DEGREE_INTER_FANOUT=|-x UCG_PLANC_UCX_BARRIER_FANOUT_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数。默认值：8|可选参数，表示算法使用的节点间K项树的扇出值。具体算法如下：Allreduce算法的算法序号为7和8时的参数。Barrier算法的算法序号为6和7时的参数。Bcast算法的算法序号为4时的参数。示例：-x UCX_BUILTIN_DEGREE_INTER_FANOUT=8|
-|-x UCX_BUILTIN_DEGREE_INTER_FANOUT=|-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数。默认值：8|可选参数，表示算法使用的节点间K项树的扇出值。具体算法如下：Allreduce算法的算法序号为7和8时的参数。Barrier算法的算法序号为6和7时的参数。Bcast算法的算法序号为4时的参数。示例：-x UCX_BUILTIN_DEGREE_INTER_FANOUT=8|
-|-x UCX_BUILTIN_DEGREE_INTER_FANIN=|-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*运行作业节点数量*间的正整数。默认值：8|可选参数，表示算法使用的节点间K项树的扇入值。具体算法如下：Allreduce算法的算法序号为7和8时的参数。Barrier算法的算法序号为6和7时的参数。示例：**-x UCX_BUILTIN_DEGREE_INTER_FANIN=8**|
-|-x UCX_BUILTIN_DEGREE_INTER_FANIN=|-x UCG_PLANC_UCX_BARRIER_FANIN_INTER_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~运行作业节点数量间的正整数。默认值：8|可选参数，表示算法使用的节点间K项树的扇入值。具体算法如下：Allreduce算法的算法序号为7和8时的参数。Barrier算法的算法序号为6和7时的参数。示例：-x UCX_BUILTIN_DEGREE_INTER_FANIN=8|
-|-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=|-x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数。默认值：2|可选参数，表示算法使用的节点内K项树的扇出值。具体算法如下：Allreduce算法的算法序号为5、6、7和8时的参数。Barrier算法的算法序号为4、5、6和7时的参数。Bcast算法的算法序号为3和4时的参数。示例：**-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=8**|
-|-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=|-x UCG_PLANC_UCX_BARRIER_FANOUT_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~参与通信进程数量间的正整数。默认值：2|可选参数，表示算法使用的节点内K项树的扇出值。具体算法如下：Allreduce算法的算法序号为5、6、7和8时的参数。Barrier算法的算法序号为4、5、6和7时的参数。Bcast算法的算法序号为3和4时的参数。示例：-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=8|
-|-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=|-x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~参与通信进程数量间的正整数。默认值：2|可选参数，表示算法使用的节点内K项树的扇出值。具体算法如下：Allreduce算法的算法序号为5、6、7和8时的参数。Barrier算法的算法序号为4、5、6和7时的参数。Bcast算法的算法序号为3和4时的参数。示例：-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=8|
-|-x UCX_BUILTIN_DEGREE_INTRA_FANIN=|-x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~*参与通信进程数量*间的正整数。默认值：2|可选参数，表示算法使用的节点内K项树的扇入值。具体算法如下：Allreduce算法的算法序号为5、6、7和8时的参数。Barrier算法的算法序号为4、5、6和7时的参数。示例：**-x UCX_BUILTIN_DEGREE_INTRA_FANIN=2**|
-|-x UCX_BUILTIN_DEGREE_INTRA_FANIN=|-x UCG_PLANC_UCX_BARRIER_FANIN_INTRA_DEGREE=|取值类型：int取值范围：任意正整数建议配置为2~参与通信进程数量间的正整数。默认值：2|可选参数，表示算法使用的节点内K项树的扇入值。具体算法如下：Allreduce算法的算法序号为5、6、7和8时的参数。Barrier算法的算法序号为4、5、6和7时的参数。示例：-x UCX_BUILTIN_DEGREE_INTRA_FANIN=2|
-|-x UCX_BUILTIN_BCAST_ALGORITHM=|-x UCG_PLANC_UCX_BCAST_ATTR=|取值类型：int取值范围：1~5默认值：无固定值，根据生效规则调节赋值。|可选参数，用于选择Bcast算法序号的参数。示例：**-x UCX_BUILTIN_BCAST_ALGORITHM=4**|
-|-x UCX_BUILTIN_ALLREDUCE_ALGORITHM=|-x UCG_PLANC_UCX_ALLREDUCE_ATTR=|取值类型：int取值范围：1~14默认值：无固定值，根据生效规则调节赋值。|可选参数，用于选择Allreduce算法序号的参数。示例：**-x UCX_BUILTIN_ALLREDUCE_ALGORITHM=7**|
-|-x UCX_BUILTIN_BARRIER_ALGORITHM=|-x UCG_PLANC_UCX_BARRIER_ATTR=|取值类型：int取值范围：1~10默认值：无固定值，根据生效规则调节赋值。|可选参数，用于选择Barrier算法序号的参数。示例：**-x UCX_BUILTIN_BARRIER_ALGORITHM=1**|
-|-x UCX_BUILTIN_MAX_MSG_LIST_SIZE=|-x UCG_PLANC_UCX_NPOLLS=|取值类型：int取值范围：任意正整数默认值：40|可选参数，P2P请求测试UCP进度轮询周期数。示例：**-x UCX_BUILTIN_MAX_MSG_LIST_SIZE=40**|
-|-x UCX_BUILTIN_REDUCE_CONSISTENCY=|-x UCG_PLANC_UCX_REDUCE_CONSISTENCY=|取值类型：string取值范围：y：保证allreduce结果一致性n：不保证allreduce结果一致性默认值：n|可选参数，UCG中Allreduce结果是否保证一致性。示例：**-x UCX_BUILTIN_REDUCE_CONSISTENCY=n**|
+|Hyper MPI 1.2.*及以下版本命令参数| Hyper MPI 1.3.*版本命令参数                             | 取值                                                                                                                          |参数说明|
+|--|---------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|--|
+|-x UCX_BUILTIN_DEGREE_INTER_FANOUT=| -x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTER_DEGREE=   | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数。</li><li>默认值：8</li></ul>                                      |可选参数，表示算法使用的节点间K项树的扇出值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为7和8时的参数。</li><li>Barrier算法的算法序号为6和7时的参数。</li><li>Bcast算法的算法序号为4时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTER_FANOUT=8**|
+|-x UCX_BUILTIN_DEGREE_INTER_FANOUT=| -x UCG_PLANC_UCX_BARRIER_FANOUT_INTRA_DEGREE=     | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数。</li><li>默认值：8</li></ul>                                      |可选参数，表示算法使用的节点间K项树的扇出值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为7和8时的参数。</li><li>Barrier算法的算法序号为6和7时的参数。</li><li>Bcast算法的算法序号为4时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTER_FANOUT=8**|
+|-x UCX_BUILTIN_DEGREE_INTER_FANOUT=| -x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTER_DEGREE=    | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数。</li><li>默认值：8</li></ul>                                      |可选参数，表示算法使用的节点间K项树的扇出值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为7和8时的参数。</li><li>Barrier算法的算法序号为6和7时的参数。</li><li>Bcast算法的算法序号为4时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTER_FANOUT=8**|
+|-x UCX_BUILTIN_DEGREE_INTER_FANIN=| -x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTER_DEGREE=    | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数。</li><li>默认值：8</li></ul>                                      |可选参数，表示算法使用的节点间K项树的扇入值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为7和8时的参数。</li><li>Barrier算法的算法序号为6和7时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTER_FANIN=8**|
+|-x UCX_BUILTIN_DEGREE_INTER_FANIN=| -x UCG_PLANC_UCX_BARRIER_FANIN_INTER_DEGREE=      | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*运行作业节点数量*间的正整数。</li><li>默认值：8</li></ul>                                      |可选参数，表示算法使用的节点间K项树的扇入值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为7和8时的参数。</li><li>Barrier算法的算法序号为6和7时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTER_FANIN=8**|
+|-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=| -x UCG_PLANC_UCX_ALLREDUCE_FANOUT_INTRA_DEGREE=   | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数。</li><li>默认值：2</li></ul>                                      |可选参数，表示算法使用的节点内K项树的扇出值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为5、6、7和8时的参数。</li><li>Barrier算法的算法序号为4、5、6和7时的参数。</li><li>Bcast算法的算法序号为3和4时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=8**|
+|-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=| -x UCG_PLANC_UCX_BARRIER_FANOUT_INTRA_DEGREE=     | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数。</li><li>默认值：2</li></ul>                                      |可选参数，表示算法使用的节点内K项树的扇出值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为5、6、7和8时的参数。</li><li>Barrier算法的算法序号为4、5、6和7时的参数。</li><li>Bcast算法的算法序号为3和4时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=8**|
+|-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=| -x UCG_PLANC_UCX_BCAST_NA_KNTREE_INTRA_DEGREE=    | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数。</li><li>默认值：2</li></ul>                                      |可选参数，表示算法使用的节点内K项树的扇出值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为5、6、7和8时的参数。</li><li>Barrier算法的算法序号为4、5、6和7时的参数。</li><li>Bcast算法的算法序号为3和4时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTRA_FANOUT=8**|
+|-x UCX_BUILTIN_DEGREE_INTRA_FANIN=| -x UCG_PLANC_UCX_ALLREDUCE_FANIN_INTRA_DEGREE=    | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数。</li><li>默认值：2</li></ul>                                      |可选参数，表示算法使用的节点内K项树的扇入值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为5、6、7和8时的参数。</li><li>Barrier算法的算法序号为4、5、6和7时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTRA_FANIN=2**|
+|-x UCX_BUILTIN_DEGREE_INTRA_FANIN=| -x UCG_PLANC_UCX_BARRIER_FANIN_INTRA_DEGREE=      | <ul><li>取值类型：int</li><li>取值范围：任意正整数<br>建议配置为2~*参与通信进程数量*间的正整数。</li><li>默认值：2</li></ul>                                      |可选参数，表示算法使用的节点内K项树的扇入值。具体算法如下：<br><ul><li>Allreduce算法的算法序号为5、6、7和8时的参数。</li><li>Barrier算法的算法序号为4、5、6和7时的参数。</li></ul><br>示例：**-x UCX_BUILTIN_DEGREE_INTRA_FANIN=2**|
+|-x UCX_BUILTIN_BCAST_ALGORITHM=| -x UCG_PLANC_UCX_BCAST_ATTR=                      | <ul><li>取值类型：int</li><li>取值范围：1~5</li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                    |可选参数，用于选择Bcast算法序号的参数。<br>示例：**-x UCX_BUILTIN_BCAST_ALGORITHM=4**|
+|-x UCX_BUILTIN_ALLREDUCE_ALGORITHM=| -x UCG_PLANC_UCX_ALLREDUCE_ATTR=                  | <ul><li>取值类型：int</li><li>取值范围：1~14</li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                   |可选参数，用于选择Allreduce算法序号的参数。<br>示例：**-x UCX_BUILTIN_ALLREDUCE_ALGORITHM=7**|
+|-x UCX_BUILTIN_BARRIER_ALGORITHM=| -x UCG_PLANC_UCX_BARRIER_ATTR=                    | <ul><li>取值类型：int</li><li>取值范围：1~10</li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>                                                   |可选参数，用于选择Barrier算法序号的参数。<br>示例：**-x UCX_BUILTIN_BARRIER_ALGORITHM=1**|
+|-x UCX_BUILTIN_MAX_MSG_LIST_SIZE=| -x UCG_PLANC_UCX_NPOLLS=                          | <ul><li>取值类型：int</li><li>取值范围：任意正整数</li><li>默认值：40</li></ul>                                                                |可选参数，P2P请求测试UCP进度轮询周期数。<br>示例：**-x UCX_BUILTIN_MAX_MSG_LIST_SIZE=40**|
+|-x UCX_BUILTIN_REDUCE_CONSISTENCY=| -x UCG_PLANC_UCX_REDUCE_CONSISTENCY=              | <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：保证allreduce结果一致性</li><li>n：不保证allreduce结果一致性</li></ul></li><li>默认值：n</li></ul>   |可选参数，UCG中Allreduce结果是否保证一致性。<br>示例：**-x UCX_BUILTIN_REDUCE_CONSISTENCY=n**|
 
 
 ## 术语&缩略语<a name="ZH-CN_TOPIC_0000002501373250"></a>
