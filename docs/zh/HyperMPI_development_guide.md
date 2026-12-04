@@ -1830,6 +1830,26 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 
 **-x UCX_TLS=^dc**
 
+### 第三方驱动问题导致多节点MPI运行报错<a name="ZH-CN_TOPIC_0000002799615166"></a>
+
+**现象描述<a name="zh-cn_topic_0000002533333097_title6533mcpsimp"></a>**
+
+在部分驱动上使用MPI运行osu\_alltoall等用例时会有创建QP报错。报错信息参考：
+
+```
+[1796111446.577552] [node-191:371476:0]      ib_mlx5_dv.c:424  UCX  ERROR   mlx5dv_devx_obj_create(QP) failed on mlx5_0, syndrome 0x19c6d6: Remote I/O error
+```
+
+**可能原因<a name="zh-cn_topic_0000002533333097_title6537mcpsimp"></a>**
+
+第三方驱动问题。
+
+**规避方法<a name="section98161913113010"></a>**
+
+可以通过增加参数来规避。
+
+**-x UCX\_MAX\_RNDV\_RAILS=1**
+
 ## 算法地图<a name="ZH-CN_TOPIC_0000002501373246"></a>
 
 本文介绍Hyper MPI支持算法的算法序号和算法内容的对应关系。
