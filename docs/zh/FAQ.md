@@ -1,16 +1,16 @@
-# FAQ
+# FAQ<a name="ZH-CN_TOPIC_0000002533293127"></a>
 
-## 故障处理流程
+## 故障处理流程<a name="ZH-CN_TOPIC_0000002501533080"></a>
 
 Hyper MPI提交任务出现异常或者报错时，可通过“回退法”来定位故障原因，并通过以下步骤进行故障处理。
 
-**操作步骤**
+**操作步骤<a name="title3090mcpsimp"></a>**
 
 1. 切换成默认算法（不指定算法编号）。
     - 如无故障，说明指定算法不支持当前场景，可联系华为技术支持获取帮助。
     - 如仍有故障，执行[步骤2](#d1e6521)。
 
-2.屏蔽coll-ucg模块。
+2. <a name="d1e6521"></a>屏蔽coll-ucg模块。
 
     在**mpirun**命令中增加--mca coll ^ucg参数进行提交。如无故障，说明Open MPI支持此场景但Hyper MPI不支持。
 
@@ -19,9 +19,9 @@ Hyper MPI提交任务出现异常或者报错时，可通过“回退法”来�
     - Open MPI本身不支持该场景。
     - MPI使用方法不当。可从环境变量设置、MPI安装等多方面进行排查，具体故障可参考故障处理其他章节。
 
-## 作业进程数过大，报错：There are not enough slots available...
+## 作业进程数过大，报错：There are not enough slots available...<a name="ZH-CN_TOPIC_0000002533333081"></a>
 
-**现象描述**
+**现象描述<a name="title3559mcpsimp"></a>**
 
 提交MPI作业的进程数大于集群作业执行节点CPU总核数，导致**mpirun**命令运行失败。
 
@@ -64,11 +64,11 @@ launch.
 >![](public_sys-resources/icon-note.gif) **说明：**
 >1025：表示提交MPI作业的进程数。
 
-**可能原因**
+**可能原因<a name="title3571mcpsimp"></a>**
 
 运行**mpirun**命令时的进程数大于集群作业执行节点CPU总核数。
 
-**恢复步骤**
+**恢复步骤<a name="title3575mcpsimp"></a>**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
 2. 执行以下命令，查询每个作业执行节点的CPU核数。
@@ -107,9 +107,9 @@ launch.
     All tests are success
     ```
 
-## 多节点运行mpirun时异常
+## 多节点运行mpirun时异常<a name="ZH-CN_TOPIC_0000002501533082"></a>
 
-**现象描述**
+**现象描述<a name="title1621mcpsimp"></a>**
 
 - 多节点运行**mpirun**命令时，无任何反应。运行**top**命令时，无**mpirun**进程。
 - 多节点运行**mpirun**命令时，出现如下报错信息：
@@ -131,19 +131,19 @@ launch.
     [arm-node88:57923] *** and potentially your MPI job)
     ```
 
-**可能原因**
+**可能原因<a name="title1653mcpsimp"></a>**
 
 多节点运行**mpirun**命令时，存在节点与节点间不能互相通信。
 
-**恢复步骤**
+**恢复步骤<a name="title1657mcpsimp"></a>**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
 2. 检查所有节点是否都安装Hyper MPI且各节点安装路径是否一致，或者检查Hyper MPI是否安装在已挂载的共享目录上。
 3. 检查环境变量是否配置正确。详情请参见《Kunpeng HPCKit 26.2.0 安装指南》中“安装卸载HPCKit > 设置环境变量”。
 
-## 多节点运行mpirun时报某个文件无法找到或打开
+## 多节点运行mpirun时报某个文件无法找到或打开<a name="ZH-CN_TOPIC_0000002501373230"></a>
 
-**现象描述**
+**现象描述<a name="title4779mcpsimp"></a>**
 
 - 多节点运行**mpirun**命令时，报某个.so文件无法找到或打开。
 
@@ -161,7 +161,7 @@ launch.
     bash: /Hyper-MPI_x.x.x_aarch64_CentOS7.6_GCCx.x.x_MLNX-OFED5.0/ompi/bin/orted: No such file or directory
     ```
 
-**可能原因**
+**可能原因<a name="title4796mcpsimp"></a>**
 
 - 报某个.so文件无法找到或打开。
 
@@ -171,7 +171,7 @@ launch.
 
     两个节点Hyper MPI安装路径不同。
 
-**恢复步骤**
+**恢复步骤<a name="title4803mcpsimp"></a>**
 
 - 报某个.so文件无法找到或打开。
     1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
@@ -181,9 +181,9 @@ launch.
     1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
     2. 检查所有节点是否都安装Hyper MPI且各节点安装路径是否一致，或者检查Hyper MPI是否安装在已挂载的共享目录上。
 
-## 运行MPI作业提示网络设备内存无法分配
+## 运行MPI作业提示网络设备内存无法分配<a name="ZH-CN_TOPIC_0000002533333083"></a>
 
-**现象描述**
+**现象描述<a name="title1669mcpsimp"></a>**
 
 运行MPI作业时，提示网络设备内存无法分配：
 
@@ -191,11 +191,11 @@ launch.
 ERROR ibv_open_device(mlx5_0) failed: Cannot allocate memory
 ```
 
-**可能原因**
+**可能原因<a name="title1673mcpsimp"></a>**
 
 MPI作业执行节点内存不足，导致提示网络设备内存无法分配。
 
-**恢复步骤**
+**恢复步骤<a name="title1676mcpsimp"></a>**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
 2. 执行以下命令，查看作业执行节点上正在运行的进程。
@@ -204,9 +204,9 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
 
 3. 关闭与MPI作业执行无关的进程。
 
-## 指定网卡名称错误，报错：network device '***' is not available
+## 指定网卡名称错误，报错：network device '***' is not available<a name="ZH-CN_TOPIC_0000002533293131"></a>
 
-**现象描述**
+**现象描述<a name="title2034mcpsimp"></a>**
 
 提交MPI作业时指定的网卡名称错误导致**mpirun**命令运行失败。
 
@@ -218,14 +218,14 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
 [1632383945.549496] [arm-node132:2635376:0] ucp_context.c:732 UCX WARN network device 'mlx5_0:2' is not available, please use one or more of: 'enp189s0f0'(tcp), 'enp1s0'(tcp), 'mlx5_0:1'(ib)
 ```
 
-**可能原因**
+**可能原因<a name="title2043mcpsimp"></a>**
 
 运行**mpirun**命令时指定的网卡资源名称有误。
 
-**恢复步骤**
+**恢复步骤<a name="title2047mcpsimp"></a>**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
-2.执行以下命令，查询当前作业执行节点所有可用的网卡名称。
+2. <a name="d1e7211"></a>执行以下命令，查询当前作业执行节点所有可用的网卡名称。
 
     **ibdev2netdev**
 
@@ -244,9 +244,9 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
     >- AllReduce：表示指定的运行作业。
     >- mlx5_0:1：表示[步骤2](#d1e7211)查询到的网卡名称。
 
-## 指定网络类型错误，提示指定的网络类型不可用
+## 指定网络类型错误，提示指定的网络类型不可用<a name="ZH-CN_TOPIC_0000002501533084"></a>
 
-**现象描述**
+**现象描述<a name="title4576mcpsimp"></a>**
 
 - 提交MPI作业时指定的网络类型错误导致**mpirun**命令运行失败。
 
@@ -272,14 +272,14 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
     UCX WARN transport 'rc_x' is not available, please use one or more of: cma, ib, mm, posix, rc, rc_v, rc_verbs, self, shm, sm, sysv, tcp, ud, ud_v, ud_verbs
     ```
 
-**可能原因**
+**可能原因<a name="title4596mcpsimp"></a>**
 
 运行**mpirun**命令时指定了无效的-x UCX_TLS参数，不同网络设备所支持的传输模式不同。
 
-**恢复步骤**
+**恢复步骤<a name="title4600mcpsimp"></a>**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
-2.执行以下命令，查询当前作业执行节点所有可用的网卡类型以及相应的网络协议。
+2. <a name="d1e7346"></a>执行以下命令，查询当前作业执行节点所有可用的网卡类型以及相应的网络协议。
 
     **ucx_info -d**
 
@@ -300,9 +300,9 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
     >- mlx5_0:1：表示[步骤2](#d1e7346)查询到的网卡类型。
     >- rc_mlx5：表示[步骤2](#d1e7346)查询到的网络协议。
 
-## 指定主机名错误，报错：Name or service not known
+## 指定主机名错误，报错：Name or service not known<a name="ZH-CN_TOPIC_0000002501373232"></a>
 
-**现象描述**
+**现象描述<a name="title2122mcpsimp"></a>**
 
 提交MPI作业时指定hostfile中的主机名错误导致**mpirun**命令运行失败。
 
@@ -351,11 +351,11 @@ in your environment. We apologize for the problem.
 [arm-node132:2640389] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 ```
 
-**可能原因**
+**可能原因<a name="title2131mcpsimp"></a>**
 
 运行**mpirun**命令时hf8文件中指定的主机名在局域网中不存在。
 
-**恢复步骤**
+**恢复步骤<a name="title2135mcpsimp"></a>**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
 2. 执行以下命令，修改“hf8”文件。
@@ -390,9 +390,9 @@ in your environment. We apologize for the problem.
     All tests are success
     ```
 
-## 通信过程建链报错：ucp_ep_create(...)failed：Destination is unreachable
+## 通信过程建链报错：ucp_ep_create(...)failed：Destination is unreachable<a name="ZH-CN_TOPIC_0000002533333085"></a>
 
-**现象描述**
+**现象描述<a name="title4517mcpsimp"></a>**
 
 MPI进程在通信建链中返回如下错误信息：
 
@@ -400,19 +400,19 @@ MPI进程在通信建链中返回如下错误信息：
 ucp_ep_create(peer proc=0 peer hostname=6426-node125) failed: Destination is unreachable
 ```
 
-**可能原因**
+**可能原因<a name="title4521mcpsimp"></a>**
 
 ep在与对端建链时，由于网络问题导致建链请求无法到达对端。
 
-**恢复步骤**
+**恢复步骤<a name="title4524mcpsimp"></a>**
 
 - 查看除ucp_ep_create报错之外的报错日志，根据错误日志中的信息在本章中检索有无对应的具体章节。
 - 若本章中能够检索到报错信息，进入具体章节按照说明进行故障排查。
 - 若本章中检索不到报错信息，ucp_ep_create报错中会打印对端节点名，在两端节点上检查网络配置、网卡配置是否有问题。
 
-## 在-x UCX_IB_GID_INDEX命令中指定GID后报错
+## 在-x UCX_IB_GID_INDEX命令中指定GID后报错<a name="ZH-CN_TOPIC_0000002533293133"></a>
 
-**现象描述**
+**现象描述<a name="title3623mcpsimp"></a>**
 
 在-x UCX_IB_GID_INDEX命令中指定无效GID后，出现如下报错：
 
@@ -426,16 +426,16 @@ ib_device.c:848 UCX ERROR ibv_query_gid(dev=mlx5_0 port=1 index=10) failed: No s
 pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 ```
 
-**可能原因**
+**可能原因<a name="title3629mcpsimp"></a>**
 
 - 命令行指定的GID与服务器GID不一致。
 - 多台作业执行节点GID不一致。
 
-**恢复步骤**
+**恢复步骤<a name="title3634mcpsimp"></a>**
 
 - 命令行指定的GID与服务器GID不一致。
     1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
-    2.执行以下命令，查询GID的值。
+    2. <a name="d1e7678"></a>执行以下命令，查询GID的值。
 
         **show_gids | grep -E "((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])" | grep v2 | awk '{print $3}'**
 
@@ -471,9 +471,9 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 
         **source ~/.bashrc**
 
-## 找不到ARP表项引起的超时报错：ibv_create_ah...failed: Connection timed out
+## 找不到ARP表项引起的超时报错：ibv_create_ah...failed: Connection timed out<a name="ZH-CN_TOPIC_0000002501533086"></a>
 
-**现象描述**
+**现象描述<a name="title6580mcpsimp"></a>**
 
 用户在提交大规模MPI作业时高概率报错建链超时，作业输出日志报错有“Connection timed out”：
 
@@ -510,19 +510,19 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 [1693797506.384196] [agent276:1958414:0] ib_device.c:1252 UCX ERROR ibv_create_ah(dlid=49152 sl=0 port=1 src_path_bits=0 dgid=::ffff:192.168.1.62 sgid_index=5 traffic_class=106) on mlx5_0 failed: Connection timed out
 ```
 
-**可能原因**
+**可能原因<a name="title6587mcpsimp"></a>**
 
 - 报错信息为MPI的UCX模块ibv_create_ah部分报出，原因为未在超时时间内获取对端地址。
 - 交换机的ARP防攻击特性，默认配置为限制同一个源IP在1秒内发送的ARP报文数量为30个。Hyper MPI大规模（100+节点）作业启动建链，1秒内会超过30个ARP报文（无ARP缓存情况下），导致ARP丢包，最终导致MPI建链超时。
 - 通过Linux本地ARP缓存表，本地缓存对端地址后，可以从本地ARP表中获取对端地址，无需再次发送ARP请求。
 
-**恢复步骤**
+**恢复步骤<a name="title6593mcpsimp"></a>**
 
 计算节点配置静态ARP表项。
 
-## 由于网卡配置不当引起的超时报错：connect... failed：Connection timed out
+## 由于网卡配置不当引起的超时报错：connect... failed：Connection timed out<a name="ZH-CN_TOPIC_0000002501373234"></a>
 
-**现象描述**
+**现象描述<a name="title4746mcpsimp"></a>**
 
 多节点运行MPI作业，作业无法正常运行，返回如下报错信息：
 
@@ -531,7 +531,7 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 [node167:2042308] pml_ucx.c:426 Error: ucp_ep_create(proc=0) failed: Destination is unreachable
 ```
 
-**可能原因**
+**可能原因<a name="title4750mcpsimp"></a>**
 
 - 防火墙没有关闭，导致建链失败。
 - 如果使用RoCE网络，可能是RoCE网络没有配置，网口没有指定IP地址，通过**show_gids**命令检查发现RoCE网口没有配置IP地址。
@@ -546,7 +546,7 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
     n gids found=4
     ```
 
-**恢复步骤**
+**恢复步骤<a name="title4763mcpsimp"></a>**
 
 -   关闭防火墙。
 -   配置RoCE网络。
@@ -561,9 +561,9 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
     n gids found=4
     ```
 
-## 由于丢包等网络问题造成的UCP request timeout超时报错
+## 由于丢包等网络问题造成的UCP request timeout超时报错<a name="ZH-CN_TOPIC_0000002533333087"></a>
 
-**现象描述**
+**现象描述<a name="title3237mcpsimp"></a>**
 
 MPI运行过程中卡死，卡死超过五分钟后打印超时警告，日志信息如下：
 
@@ -571,12 +571,12 @@ MPI运行过程中卡死，卡死超过五分钟后打印超时警告，日志�
 UCP request timeout! request tag *** local proc: *** peer proc: *** peer hostname: ***
 ```
 
-**可能原因**
+**可能原因<a name="title3241mcpsimp"></a>**
 
 -   使用RoCE网络运行，但是没有配置网卡侧和交换机侧的无损网络，导致通信过程中丢包。
 -   计算节点间的网络线路出现故障。
 
-**恢复步骤**
+**恢复步骤<a name="title3246mcpsimp"></a>**
 
 1.  在日志信息中获取发生超时的请求中对端进程所在计算节点。
 2.  如果没有配置网卡侧和交换机侧的无损网络，需要配置后再运行作业。
@@ -584,9 +584,9 @@ UCP request timeout! request tag *** local proc: *** peer proc: *** peer hostnam
 4.  如果网络线路没问题，检查网卡侧或交换机侧的丢包记录，确认硬件上是否丢包。
 5.  如果物理链路和硬件配置上未排查出问题，且使用RC协议，则可以使用UD协议暂时规避问题（RC依赖硬件的重传，而UD软件上会做重传）。
 
-## 由于丢包等网络原因引起的UD超时报错：UD endpoint ...... unhandled timeout error
+## 由于丢包等网络原因引起的UD超时报错：UD endpoint ...... unhandled timeout error<a name="ZH-CN_TOPIC_0000002533293135"></a>
 
-**现象描述**
+**现象描述<a name="title3480mcpsimp"></a>**
 
 运行MPI作业时，报错如下：
 
@@ -632,22 +632,22 @@ mpirun noticed that process rank 5 with PID 435171 on node arm-129 exited on sig
 --------------------------------------------------------------------------
 ```
 
-**可能原因**
+**可能原因<a name="title3485mcpsimp"></a>**
 
 -   没有使用补丁版本的HUCX源码包，通过调度器指定UCX_TLS=ud，将MPI作业挂起一段时间再恢复，导致超时报错。
 -   使用RoCE网络运行，但是没有配置网卡侧和交换机侧的无损网络。
 -   计算节点间的网络线路出现了故障。
 
-**恢复步骤**
+**恢复步骤<a name="title3491mcpsimp"></a>**
 
 1.  在对应版本HUCX的最新补丁包中已经支持该需求，下载对应版本的补丁包，重新编译安装。
 2.  如果没有配置网卡侧和交换机侧的无损网络，需要配置后再运行作业。
 3.  如果无损网络没有问题，排查出错节点间的网络线路是否有问题。
 4.  如果物理链路和硬件配置上未排查出问题，可以设置**-x UCX_UD_TIMER_BACKOFF=1 -x UCX_UD_TIMER_TICK=100ms -x UCX_UD_TIMEOUT=600s**增大超时时间，暂时规避问题。
 
-## 运行报错failed to bind memory，但应用仍可以正常结束
+## 运行报错failed to bind memory，但应用仍可以正常结束<a name="ZH-CN_TOPIC_0000002501533088"></a>
 
-**现象描述**
+**现象描述<a name="title4232mcpsimp"></a>**
 
 在单节点或者多节点运行MPI作业，指定-bind-to core，报错“failed to bind memory”。
 
@@ -667,7 +667,7 @@ be degraded.
 [node175:06049] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 ```
 
-**可能原因**
+**可能原因<a name="title4236mcpsimp"></a>**
 
 节点上没有插满内存条，导致部分NUMA node没有绑定内存，可以通过**numactl --hardware**命令检查。
 
@@ -695,14 +695,14 @@ node   0   1   2   3
 
 其中node1和node3均没有绑定内存。
 
-**恢复步骤**
+**恢复步骤<a name="title4242mcpsimp"></a>**
 
 1.  进程规模较小的情况下，可以尝试指定rankfile，避免进程绑定在没有内存的NUMA上。
 2.  插满内存条。
 
-## Allgatherv算法4指定TCP传输，np大规格执行报错
+## Allgatherv算法4指定TCP传输，np大规格执行报错<a name="ZH-CN_TOPIC_0000002533293137"></a>
 
-**现象描述**
+**现象描述<a name="title3075mcpsimp"></a>**
 
 集合操作Allgatherv算法4执行传输模式为TCP，多节点满核启动进程报错：
 
@@ -719,35 +719,35 @@ Authorized users only. All activities may be monitored and reported.
 [1684893256.847887] [hmpi05:11722:0]         tcp_cm.c:705  UCX  ERROR tcp_ep 0x86843a0: reached maximum number of connection retries (25)
 ```
 
-**可能原因**
+**可能原因<a name="title3082mcpsimp"></a>**
 
 TCP建链产生的软中断重度负载，导致CPU无法处理，所以TCP建链超时。对于Allgatherv线性算法，为TCP本身的限制，属于正常现象。
 
-**恢复步骤**
+**恢复步骤<a name="title3085mcpsimp"></a>**
 
 Allgatherv使用TCP传输模式时，优先使用其他算法。
 
-## Allreduce算法8精度问题导致多次执行结果不一致
+## Allreduce算法8精度问题导致多次执行结果不一致<a name="ZH-CN_TOPIC_0000002501533090"></a>
 
-**现象描述**
+**现象描述<a name="title5607mcpsimp"></a>**
 
 应用指定集合操作Allreduce算法8进行多次重复计算，每次浮点计算结果不一致。
 
-**可能原因**
+**可能原因<a name="title5610mcpsimp"></a>**
 
 Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影响浮点计算的精度。
 
-**恢复步骤**
+**恢复步骤<a name="title5613mcpsimp"></a>**
 
 对于精度要求较高的场景，通过指定Allreduce算法1可以规避，保障应用精度一致。
 
-## 超线程环境中rank进程未绑定至逻辑核上
+## 超线程环境中rank进程未绑定至逻辑核上<a name="ZH-CN_TOPIC_0000002501373238"></a>
 
-**现象描述**
+**现象描述<a name="title4135mcpsimp"></a>**
 
 超线程环境中rank进程未绑定至逻辑核上。
 
-**可能原因**
+**可能原因<a name="title4138mcpsimp"></a>**
 
 -   若不指定“--bind-to”的值，Hyper MPI默认其值为“core”。这将导致rank进程绑定在物理核上，而不是逻辑核上。
 
@@ -758,7 +758,7 @@ Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影�
 
 -   将“--bind-to”的值指定为“core”，导致rank进程绑定在物理核上，而不是逻辑核上。
 
-**恢复步骤**
+**恢复步骤<a name="title4152mcpsimp"></a>**
 
 将rank进程绑定至逻辑核上，需要将“--bind-to”的值指定为“hwthread”，示例如下：
 
@@ -768,9 +768,9 @@ Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影�
 >若需要将rank进程按照逻辑核进行分布，则需要将“--bind-to”和“--map-by”的值均指定为“hwthread”，示例如下：
 >**mpirun -np** _4_ **--map-by hwthread** **--bind-to hwthread** _osu_bcast_
 
-## UCX版本不匹配告警
+## UCX版本不匹配告警<a name="ZH-CN_TOPIC_0000002533333091"></a>
 
-**现象描述**
+**现象描述<a name="title6569mcpsimp"></a>**
 
 运行时报错：
 
@@ -778,35 +778,35 @@ Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影�
 UCX WARN UCP version is incompatible, required:x.xx, actual:x.xx
 ```
 
-**可能原因**
+**可能原因<a name="title6573mcpsimp"></a>**
 
 在某个版本的UCX上构建的XUCG和Hyper MPI，但是运行时却警告使用的是另一个版本的UCX，一般是由于系统目录已经存在一个UCX，并且构建XUCG前没有设置正确的UCX环境变量，导致XUCG依赖了错误的UCX版本。
 
-**恢复步骤**
+**恢复步骤<a name="title6576mcpsimp"></a>**
 
 严格按照用户指南构建Hyper MPI，构建XUCG前正确设置UCX的环境变量。
 
-## UCP请求超时
+## UCP请求超时<a name="ZH-CN_TOPIC_0000002533293139"></a>
 
-**现象描述**
+**现象描述<a name="title2988mcpsimp"></a>**
 
 测试OSU集合通信osu_iallgather和osu_iallgatherv时，当size大于32768，UCP request timeout。
 
-**可能原因**
+**可能原因<a name="title2991mcpsimp"></a>**
 
 尝试使用开源Open MPI 4.1.1+Open UCX 1.15.0的环境运行指令，也会出现相同问题，说明问题发生在开源组件上。可能是由于bcopy进行分包，同时默认的接收队列长度不足，导致数据包未被接收。
 
-**恢复步骤**
+**恢复步骤<a name="title2994mcpsimp"></a>**
 
 在运行命令中添加参数“-x UCX_RNDV_THRESH=8192”。
 
-## 运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时出现内存耗尽问题
+## 运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时出现内存耗尽问题<a name="ZH-CN_TOPIC_0000002501533092"></a>
 
-**现象描述**
+**现象描述<a name="title3593mcpsimp"></a>**
 
 在满核（核数576、内存约500GB）下运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw，当使用默认的max_message_size（1MB）时，会出现内存耗尽问题。
 
-**可能原因**
+**可能原因<a name="title3596mcpsimp"></a>**
 
 通过实测及理论分析，运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时，会申请较多的内存，内存占用主要包含以下2个方面：
 
@@ -830,16 +830,16 @@ osu_alltoall默认的max_message_size为1MB，按单节点2p、进程数575计�
 >-   UM通信所需要的内存size_um约为4GB。
 >-   单节点满插实际可用内存为471GB。
 
-**恢复步骤**
+**恢复步骤<a name="title3617mcpsimp"></a>**
 
 根据上述公式合理设置max_message_size。例如按最大16节点满核（每个节点的进程数576、内存500GB）计算，在指定-c参数时，建议设置"-m 16384"将max_message_size设置为16KB。
 
 >![](public_sys-resources/icon-note.gif) **说明：**
 >除了通过上述解决方案规避之外，还可以修改用例/应用源码，在调用MPI_Alltoall/MPI_Alltoallv/MPI_Alltoallw/MPI_Ialltoall/MPI_Ialltoallv/MPI_Ialltoallw接口时，将sbuf修改为MPI_IN_PLACE，以降低这些接口使用的内存规模。
 
-## 运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes
+## 运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes<a name="ZH-CN_TOPIC_0000002501373240"></a>
 
-**现象描述**
+**现象描述<a name="title2975mcpsimp"></a>**
 
 运行Alltoallv算法2（node-aware plummer）报错如下：
 
@@ -847,37 +847,37 @@ osu_alltoall默认的max_message_size为1MB，按单节点2p、进程数575计�
 Alltoallv node-aware plummer gatherv phase don't support displs >= 2^31 bytes
 ```
 
-**可能原因**
+**可能原因<a name="title2979mcpsimp"></a>**
 
 算法不支持节点内所有进程sendcounts总和超过2^31的场景，详见[场景十五：Alltoallv集合操作节点内所有进程sendcounts总和超过2^31](#section157041038112412)。
 
 例如，运行osu应用时，进程数为128，节点数为2，每节点64进程，节点内所有进程sendcounts总和为128*64*count（count为每个sendcounts的值，即发送数据个数，osu中所有sendcounts都相同），当count达到256K时，sendcounts总和为2G，超过2^31，此场景会报出错误日志并退出作业。
 
-**恢复步骤**
+**恢复步骤<a name="title2984mcpsimp"></a>**
 
 sendcounts不能超过Alltoallv算法2的限制，或者改用Alltoallv算法1（Ladd）。
 
-## 环境open files值较大时导致Hyper MPI启动慢
+## 环境open files值较大时导致Hyper MPI启动慢<a name="ZH-CN_TOPIC_0000002533333093"></a>
 
-**现象描述**
+**现象描述<a name="title4819mcpsimp"></a>**
 
 环境ulimit中open files值太大（如1073741816），Hyper MPI在多节点上执行任务，mpirun命令会停滞3分钟。
 
-**可能原因**
+**可能原因<a name="title4822mcpsimp"></a>**
 
 执行SSH之前需要遍历并关闭所有的fd（文件描述符），当环境中使用**ulimit -n**命令设置的open files太大时，Hyper MPI的启动时延会增加。
 
-**恢复步骤**
+**恢复步骤<a name="title4826mcpsimp"></a>**
 
-1.排查是否由于fdmax值过大引起Hyper MPI启动时延慢，排查方法如下：
+1.  <a name="p4827mcpsimp"></a>排查是否由于fdmax值过大引起Hyper MPI启动时延慢，排查方法如下：
 
     在运行命令中添加**--mca plm_base_verbose 11**参数打开日志开关，在打印内容中查找“plm:rsh: close max fd”字段内容，查看当前fdmax值。通常当fdmax值大于1073741816时，启动时延将大于3min，值越大，时延呈线性增加。
 
 2.  若由于fdmax值过大引起Hyper MPI启动时延慢，可以根据需要使用**ulimit -n** _open files值_命令修改当前的open files值，fdmax值会取“当前fd的最大值”与“open files值”的更小者，然后参考[步骤1](#p4827mcpsimp)查看修改的fdmax值是否生效。
 
-## UCX使用SDMA时，报错：UCX ERROR Failed to create sdma_device[0] handle
+## UCX使用SDMA时，报错：UCX ERROR Failed to create sdma_device[0] handle<a name="ZH-CN_TOPIC_0000002533293141"></a>
 
-**现象描述**
+**现象描述<a name="title2083mcpsimp"></a>**
 
 UCX使用SDMA时，出现如下报错：
 
@@ -885,11 +885,11 @@ UCX使用SDMA时，出现如下报错：
 UCX ERROR Failed to create sdma_device[0] handle
 ```
 
-**可能原因**
+**可能原因<a name="title2087mcpsimp"></a>**
 
 在开启smmu的环境中，UCX的sm传输层默认会选择SDMA作为共享内存进行数据传输，单IO-Die中SDMA内核驱动默认总通道数为160个，其中包含独立通道数和共享通道数。MPI每启动一个业务进程，UCX会申请该进程所在IO-Die的一个SDMA共享通道。如果SDMA没有申请共享通道，MPI会在初始化阶段报错退出。如果通过命令参数-x UCX_SDMA_SHARED_CHANNEL_MODE=n选择独立通道模式，而SDMA独立通道数量申请不足，MPI同样会在初始化阶段报错退出。
 
-**恢复步骤**
+**恢复步骤<a name="title2090mcpsimp"></a>**
 
 在使用SDMA运行业务之前，需要检查单IO-Die中SDMA内核共享通道是否大于0；如果采用独立通道模式，则需要根据业务规模手动修改SDMA内核独立通道数。由于单IO-Die中SDMA内核共享通道数和独立通道数默认总共为160个，因此可以通过修改共享通道数来间接修改独立通道数。修改方法如下：
 
@@ -918,9 +918,9 @@ UCX ERROR Failed to create sdma_device[0] handle
 
         例如，修改共享通道数为8个，则独立通道数为152个，因此该配置允许MPI在使用-x UCX_SDMA_SHARED_CHANNEL_MODE=n时，在单IO-Die中最多启动152个业务进程。
 
-## 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：Invalid argument
+## 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：Invalid argument<a name="ZH-CN_TOPIC_0000002501533094"></a>
 
-**现象描述**
+**现象描述<a name="title5586mcpsimp"></a>**
 
 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：
 
@@ -929,7 +929,7 @@ UCX ERROR Failed to create RC QP TX wr:256 sge:5 in1:64 resp:64 RX wr:0 sge:1 re
 UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 resp:0: Invalid argument failed: Invalid argument
 ```
 
-**可能原因**
+**可能原因<a name="title5590mcpsimp"></a>**
 
 当前BIOS配置不支持较多的sge，因为UCX中RC协议默认使用的sge值为5，UD协议默认使用的sge值为6。通过执行**ibv_devinfo -v**命令可以查看当前网口配置支持的最大值max_sge。
 
@@ -937,15 +937,15 @@ UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 
 max_sge:    2
 ```
 
-**恢复步骤**
+**恢复步骤<a name="title5595mcpsimp"></a>**
 
 在执行命令中增加参数**-x UCX_RC_VERBS_TX_MIN_SGE=**_2_ **-x UCX_UD_VERBS_TX_MIN_SGE=**_1_。
 
 其中，**UCX_RC_VERBS_TX_MIN_SGE**配置为**ibv_devinfo -v**命令查询出的max_sge值；**UCX_UD_VERBS_TX_MIN_SGE**配置为max_sge-1。
 
-## 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：No space left on device
+## 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：No space left on device<a name="ZH-CN_TOPIC_0000002501373242"></a>
 
-**现象描述**
+**现象描述<a name="title3404mcpsimp"></a>**
 
 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：
 
@@ -954,7 +954,7 @@ UCX ERROR Failed to create RC QP TX wr:256 sge:5 in1:64 resp:64 RX wr:0 sge:1 re
 UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 resp:0: No space left on device failed: No space left on device
 ```
 
-**可能原因**
+**可能原因<a name="title3408mcpsimp"></a>**
 
 当MPI作业的建链数过大，所需qp数量超过硬件最大限制而资源不足时，会发生该报错。通过执行**ibv_devinfo -v**命令可以查看网口能够创建的最大qp数量max_qp。
 
@@ -962,16 +962,16 @@ UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 
 max_qp:    1048576
 ```
 
-**恢复步骤**
+**恢复步骤<a name="title3413mcpsimp"></a>**
 
 为了确保MPI作业能够正常运行，可以尝试从以下两个方面进行优化：
 
 -   增加MPI作业使用的网口数量，以减少单一网口所需创建的qp数量。例如，使用两个及以上网口进行通信。
 -   减少MPI作业所需qp数量，例如，尝试优化进程排布以减少建链数。
 
-## 运行MPI作业，并启用Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：ibv_wr_complete fail, ret 12
+## 运行MPI作业，并启用Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：ibv_wr_complete fail, ret 12<a name="ZH-CN_TOPIC_0000002533333095"></a>
 
-**现象描述**
+**现象描述<a name="title3256mcpsimp"></a>**
 
 运行MPI作业，并使能Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：
 
@@ -979,18 +979,18 @@ max_qp:    1048576
 ibv_wr_complete fail, ret 12
 ```
 
-**可能原因**
+**可能原因<a name="title3260mcpsimp"></a>**
 
 Stars部分算法（如Bcast算法3、4，Allgatherv算法1）在ibv qp上下发的任务数较多，在作业进程数较大的场景下可能产生qp队列溢出的情况，造成以上报错。
 
-**恢复步骤**
+**恢复步骤<a name="title3263mcpsimp"></a>**
 
 -   增大Stars RC qp队列深度，可通过“UCG_PLANC_STARS_RC_TX_QUEUE_LEN”参数设置，默认为1024，建议设置为8192。
 -   建议使用Stars卸载时单通信域进程不超过1024进程。
 
-## 运行MPI作业，网卡驱动报错：transport retry counter exceeded
+## 运行MPI作业，网卡驱动报错：transport retry counter exceeded<a name="ZH-CN_TOPIC_0000002533293143"></a>
 
-**现象描述**
+**现象描述<a name="title4480mcpsimp"></a>**
 
 运行MPI作业，网卡驱动报错：
 
@@ -998,11 +998,11 @@ Stars部分算法（如Bcast算法3、4，Allgatherv算法1）在ibv qp上下发
 rc_verbs_iface.c:120 send completion with error: transport retry counter exceeded [qpn 0x272 wrid 0x1 vendor_err 0x15]
 ```
 
-**可能原因**
+**可能原因<a name="title4484mcpsimp"></a>**
 
 HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件重试机制；HUCX在初始化传输层时会配置默认的RC超时时间与重试次数，当数据在集群中传输较慢时，如果超出配置的总超时时间，网卡会返回给HUCX超时事件，HUCX获取到对应超时事件后退出应用。
 
-**恢复步骤**
+**恢复步骤<a name="title4487mcpsimp"></a>**
 
 -   增大RC单次请求超时时间，可通过“UCX_RC_TIMEOUT”参数设置，默认为1s。
 -   增大RC超时的重传次数，可通过“UCX_RC_RETRY_COUNT”参数设置，默认为7次。
@@ -1013,9 +1013,9 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 >-   若参数设置过小，在某些场景（例如网络链路发生拥塞）下会导致网卡超时，应用不稳定，性能下降。
 >-   若遇到超时错误，建议逐步增大该值并观察结果，合理值需略高于网络最大延迟，避免极端调高。
 
-## 管理、计算网卡都使用板载网卡并安装RDMA驱动，跑多节点OSU集合通信测试不指定网卡报错
+## 管理、计算网卡都使用板载网卡并安装RDMA驱动，跑多节点OSU集合通信测试不指定网卡报错<a name="ZH-CN_TOPIC_0000002501533096"></a>
 
-**现象描述**
+**现象描述<a name="title3759mcpsimp"></a>**
 
 管理、计算网卡都使用板载网卡并安装RDMA驱动，在多节点OSU集合通信测试中，不指定网卡会报错，报错信息中提示流量走到管理口：
 
@@ -1023,25 +1023,25 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 [node35:1880003:0:1880003]       ud_ep.c:282  Fatal: UD endpoint 0xaaaae8a908c0 to :0: unhandled timeout error with local dev name:roceo1 remote dev gid:[subnet prefix:0 interface id:19004742ffff0000]
 ```
 
-**可能原因**
+**可能原因<a name="title3763mcpsimp"></a>**
 
 板载网卡驱动将管理网口和计算网口都识别为RDMA网口，HMPI不同进程可能分别选择管理网口和计算网口进行通信，由于管理网络和计算网络不通导致报错。
 
-**恢复步骤**
+**恢复步骤<a name="title3766mcpsimp"></a>**
 
 在运行MPI应用时只指定计算网口为可用的RDMA网口，排除管理网口。
 
-## 满核运行集合通信(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)节点卡住挂死
+## 满核运行集合通信(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)节点卡住挂死<a name="ZH-CN_TOPIC_0000002501373244"></a>
 
-**现象描述**
+**现象描述<a name="title5566mcpsimp"></a>**
 
 在满核下运行 (i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)，当使用默认的max_message_size（1MB）时，节点会卡住挂死。
 
-**可能原因**
+**可能原因<a name="title5569mcpsimp"></a>**
 
 运行集合通信需要的内存超出节点实际内存。下图给出了不同OSU版本部分集合通信占用内存的情况。
 
-**图 1**  不同OSU版本节点内占用内存分析
+**图 1**  不同OSU版本节点内占用内存分析<a name="fig132mcpsimp"></a>
 ![](figures/不同OSU版本节点内占用内存分析.png "不同OSU版本节点内占用内存分析")
 
 >![](public_sys-resources/icon-note.gif) **说明：**
@@ -1049,13 +1049,13 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 >-   np -- 总进程数。
 >-   max_msg_size -- 指定集合通信最大包长。
 
-**恢复步骤**
+**恢复步骤<a name="title5582mcpsimp"></a>**
 
 根据单节点实际内存，代入不同OSU版本的(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)内存占用公式中计算max_msg_size，在mpirun命令中通过-m参数指定最大包长的值。
 
-## 在MPI线程中使用fork方法新建线程，导致运行时报错
+## 在MPI线程中使用fork方法新建线程，导致运行时报错<a name="ZH-CN_TOPIC_0000002533333097"></a>
 
-**现象描述**
+**现象描述<a name="title6533mcpsimp"></a>**
 
 在部分服务器上使用MPI运行osu_latency_mp等用例时会有Segment报错，但不影响运行以及功能。报错信息参考：
 
@@ -1063,32 +1063,33 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 Caught signal 11 (Segmentation fault: address not mapped to object at address 0x3dbaf590)
 ```
 
-**可能原因**
+**可能原因<a name="title6537mcpsimp"></a>**
 
 根据[OpenMPI官方文档](https://www.open-mpi.org/faq/?category=tuning#fork-warning)，在MPI进程中使用fork()、system()、popen()等操作是不安全的。这是因为这些操作依赖于多种因素，包括操作系统、计算机硬件和网络堆栈。开发人员应尽量避免在MPI应用程序中调用此类非安全操作。
 
-**规避方法**
+**规避方法<a name="title6541mcpsimp"></a>**
 
 在部分网卡上，可以通过禁用DC协议来规避。
 
 **-x UCX_TLS=^dc**
 
-## 第三方驱动问题导致多节点MPI运行报错
+## 第三方驱动问题导致多节点MPI运行报错<a name="ZH-CN_TOPIC_0000002799615166"></a>
 
-**现象描述**
+**现象描述<a name="zh-cn_topic_0000002533333097_title6533mcpsimp"></a>**
 
-在部分驱动上使用MPI运行osu_alltoall等用例时会有创建QP报错。报错信息参考：
+在部分驱动上使用MPI运行osu\_alltoall等用例时会有创建QP报错。报错信息参考：
 
 ```
 [1796111446.577552] [node-191:371476:0]      ib_mlx5_dv.c:424  UCX  ERROR   mlx5dv_devx_obj_create(QP) failed on mlx5_0, syndrome 0x19c6d6: Remote I/O error
 ```
 
-**可能原因**
+**可能原因<a name="zh-cn_topic_0000002533333097_title6537mcpsimp"></a>**
 
 第三方驱动问题。
 
-**规避方法**
+**规避方法<a name="section98161913113010"></a>**
 
 可以通过增加参数来规避。
 
-**-x UCX_MAX_RNDV_RAILS=1**
+**-x UCX\_MAX\_RNDV\_RAILS=1**
+
