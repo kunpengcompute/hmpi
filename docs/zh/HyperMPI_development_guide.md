@@ -1,10 +1,10 @@
-# Hyper MPI 开发指南<a name="ZH-CN_TOPIC_0000001928382709"></a>
+# Hyper MPI 开发指南
 
-## 产品描述<a name="ZH-CN_TOPIC_0000002533293109"></a>
+# 产品描述
 
-### 产品介绍<a name="ZH-CN_TOPIC_0000002501533062"></a>
+## 产品介绍
 
-**概念介绍<a name="title3293mcpsimp"></a>**
+**概念介绍**
 
 MPI（Message Passing Interface,讯息传递接口）是一种支持多语言编程的并行计算通信应用接口规范，它定义了一组函数和语法规则，使得多个进程可以在不同的计算机节点上协同工作，并共同完成一个任务。MPI有多种实现，例如Open MPI、Intel MPI、MPICH等。
 
@@ -12,7 +12,7 @@ Hyper MPI（简称HMPI）是在Open MPI的基础上，结合Open UCX（Unified C
 
 Hyper MPI代码已开源，参见[HMPI源码仓库](https://gitcode.com/kunpengcompute/hmpi)、[HUCX源码仓库](https://gitcode.com/kunpengcompute/hucx)、[XUCG源码仓库](https://gitcode.com/kunpengcompute/xucg)。
 
-**价值<a name="title3297mcpsimp"></a>**
+**价值**
 
 MPI支持点对点通信和集合通信，可以实现多种通信模式，例如广播、散射、聚集等。其中，仅MPI 3.1标准中定义的集合通信函数就高达30多种。在众多集合通信操作函数中，Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv和Scatterv的调用频率较高。
 
@@ -26,7 +26,7 @@ Hyper MPI在集合通信模式中，不管是大包数据，还是小包数据�
 
     Hyper MPI开源发布，专为以鲲鹏芯片为核心构建的服务器与大规模集群量身打造。鲲鹏服务器凭借单节点核数众多、指令集设计精简、能耗效率卓越以及极具竞争力的价格优势，与Hyper MPI相辅相成，共同构筑起一个高效、经济的高性能计算生态。
 
-**功能<a name="title3306mcpsimp"></a>**
+**功能**
 
 -   Hyper MPI支持MPI 3.1标准，主要优化的集合通信操作如[表1](#_table8270659113516)所示。
 
@@ -50,7 +50,7 @@ Hyper MPI在集合通信模式中，不管是大包数据，还是小包数据�
 
 -   Hyper MPI支持Singularity容器化，即能够部署在Singularity容器中。
 
-### 软件架构<a name="ZH-CN_TOPIC_0000002501373210"></a>
+## 软件架构
 
 Hyper MPI基于Open MPI的MCA（Modular Component Architecture）框架和Open UCX的分层结构，进行自定义组件的新增和优化。
 
@@ -64,7 +64,7 @@ Hyper MPI基于Open MPI的MCA（Modular Component Architecture）框架和Open U
 
 Hyper MPI的软件架构如[图1](#_fig1346311476342)所示。
 
-**图 1** Hyper MPI软件架构<a name="_fig1346311476342"></a>
+**图 1** Hyper MPI软件架构
 ![](figures/Hyper-MPI软件架构.png "Hyper-MPI软件架构")
 
 Hyper MPI的软件架构中各模块说明如[表1](#_d1e365)所示。
@@ -81,7 +81,7 @@ Hyper MPI的软件架构中各模块说明如[表1](#_d1e365)所示。
 |HUCX|UCS|通用服务与工具，包含一系列数据结构、算法以及通用的系统工具。|
 
 
-### 关键特性<a name="ZH-CN_TOPIC_0000002533333063"></a>
+## 关键特性
 
 Hyper MPI针对Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv、Gather、Scatterv、reduce_scatter和reduce_scatter_block的阻塞与非阻塞接口这十种集合操作，进行了算法和拓扑感知层面的优化，达到特定集合通信小包情形下的极致性能。相较于其他MPI，Hyper MPI具有以下关键特性：
 
@@ -107,17 +107,17 @@ Hyper MPI针对Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv、
 
     Hyper MPI开源版本安装后，可以将Hyper MPI闭源组件安装到开源Hyper MPI安装目录进行闭源特性使能，无需重新编译安装Hyper MPI开源版本，Hyper MPI闭源组件提供进一步的优化特性。
 
-## 操作指南<a name="ZH-CN_TOPIC_0000002501373216"></a>
+# 操作指南
 
-### 提交MPI作业<a name="ZH-CN_TOPIC_0000002533333069"></a>
+## 提交MPI作业
 
 Hyper MPI并行作业的调度，通过配置Linux的SSH免密登录直接运行**mpirun**命令进行提交。
 
-### 运行MPI作业<a name="ZH-CN_TOPIC_0000002501533070"></a>
+## 运行MPI作业
 
 本文介绍运行MPI作业的方法。
 
-**背景信息<a name="title5618mcpsimp"></a>**
+**背景信息**
 
 Hyper MPI支持的集合操作包含Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv和Scatterv。Hyper MPI支持如下算法模式。
 
@@ -155,7 +155,7 @@ Hyper MPI默认对业务进程按照core的策略进行绑核，如果业务进�
 
     **mpirun -np** _2_ **-N** _1_ **--hostfile** _hf_ **--bind-to** _numa_ _test_case_
 
-**通过默认算法运行MPI作业<a name="title5685mcpsimp"></a>**
+**通过默认算法运行MPI作业**
 
 Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和节点数三个参数选择算法，在使用时直接运行**mpirun**命令即可，无需添加额外参数。
 
@@ -170,7 +170,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 >![](public_sys-resources/icon-note.gif) **说明：**
 >Hyper MPI中并非每一个算法都支持所有的场景，在一些不支持场景下，会回退至支持的算法，详情请参见[特性支持与功能回退说明](#ZH-CN_TOPIC_0000002501533072)。
 
-**通过指定算法运行MPI作业<a name="title5707mcpsimp"></a>**
+**通过指定算法运行MPI作业**
 
 以Allreduce的算法参数**UCG_PLANC_UCX_**_ALLREDUCE_**_ATTR**为例进行介绍。通过指定算法运行MPI作业的命令参数请参见[指定算法支持的命令参数](#section12907174313112)。
 
@@ -203,7 +203,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
         **unset UCG_PLANC_UCX_**_ALLREDUCE_**_ATTR**
 
-**指定算法支持的命令参数<a name="section12907174313112"></a>**
+**指定算法支持的命令参数**
 
 -   Hyper MPI兼容Open MPI的命令参数
 
@@ -249,14 +249,14 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
     |-x UCG_PLANC_UCX_IREDUCE_SCATTER_ATTR=| <ul><li>取值类型：string，格式为I:*id*[S:*score*R:*start*-*end*]。</li><li>取值范围：<ul><li>id：必填，1~2。</li><li>score：选填，任意自然数。</li><li>start：选填，任意自然数。</li><li>end：选填，任意自然数。</li></ul></li><li>默认值：无固定值，根据生效规则调节赋值。</li></ul>            | 可选参数，IReduce_scatter的算法参数。<br>示例：**-x UCG_PLANC_UCX_IREDUCE_SCATTER_ATTR=I:1**               |
 
 
-### 集合操作算法选择说明<a name="ZH-CN_TOPIC_0000002501373218"></a>
+## 集合操作算法选择说明
 
-#### 指定算法说明<a name="ZH-CN_TOPIC_0000002533333071"></a>
+### 指定算法说明
 
 >![](public_sys-resources/icon-note.gif) **说明：**
 >以下算法序号对应的算法内容请参见[算法地图](#ZH-CN_TOPIC_0000002501373246)。
 
-**关于Allreduce指定算法的说明<a name="title4253mcpsimp"></a>**
+**关于Allreduce指定算法的说明**
 
 - 在选用算法13、14时，为保证进程数在Socket上平均分布，需要加上以下选项，命令如下：
 
@@ -280,7 +280,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
 **mpirun -np** _16_ **-N** _2_ **--hostfile hf8 -x UCX_TLS=sm,rc_x -x UCG_PLANC_UCX_ALLREDUCE_ATTR=I:**_n_**S:**_200_**R:0- test_case**
 
-**关于Bcast指定算法的说明<a name="title4290mcpsimp"></a>**
+**关于Bcast指定算法的说明**
 
 - 在选用算法3时，节点间采用了K-nomial算法，可通过调节K值参数值，寻找最优参数值，从而获得最佳性能。K值范围为(0,进程数]。命令示例如下：
 
@@ -304,11 +304,11 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
 **mpirun -np** _16_ **-N** _2_ **--hostfile hf8 -x UCX_TLS=sm,rc_x -x UCG_PLANC_UCX_BCAST_ATTR=I:**_n_**S:**_200_**R:0- test_case**
 
-**关于Barrier指定算法的说明<a name="title4322mcpsimp"></a>**
+**关于Barrier指定算法的说明**
 
 从[算法地图](#ZH-CN_TOPIC_0000002501373246)可知，Barrier的算法是Allreduce算法的子集，因此可参考[Allreduce指定算法](#title4253mcpsimp)说明，此处不再赘述。
 
-**关于Alltoallv指定算法的说明<a name="title4327mcpsimp"></a>**
+**关于Alltoallv指定算法的说明**
 
 在选用算法1时，可通过调整以下参数值，调整每次的通信请求次数，请根据实际情况替换。命令示例如下：
 
@@ -326,7 +326,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
 **mpirun -np** _16_ **-N** _2_ **--hostfile hf8 -x UCX_TLS=sm,rc_x -x UCG_PLANC_UCX_ALLTOALLV_ATTR=I:**_n_**S**:_200_**R:0- test_case**
 
-**关于Scatterv指定算法的说明<a name="title4350mcpsimp"></a>**
+**关于Scatterv指定算法的说明**
 
 - 在选用算法1时，可通过调整以下参数值，寻找最优参数值，从而获得最佳性能。命令示例如下：
 
@@ -356,7 +356,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
 **mpirun -np** _16_ **-N** _2_ **--hostfile hf8 -x UCX_TLS=sm,rc_x -x UCG_PLANC_UCX_SCATTERV_ATTR=I:**_n_**S:**_200_**R:0- test_case**
 
-**关于Allgatherv指定算法的说明<a name="title4391mcpsimp"></a>**
+**关于Allgatherv指定算法的说明**
 
 为提高性能，可加入以下选项，调整传输模式：
 
@@ -366,7 +366,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
 **mpirun -np** _16_ **-N** _2_ **--hostfile hf8 -x UCX_TLS=sm,rc_x -x UCG_PLANC_UCX_ALLGATHERV_ATTR=I:**_n_**S:**_200_**R:0- test_case**
 
-**关于Gather指定算法的说明<a name="section7368015105810"></a>**
+**关于Gather指定算法的说明**
 
 - 在选用算法3时，采用了K-nomial算法，可通过调整K值参数值，寻找最优参数值，从而获得最佳性能。命令示例如下：
 
@@ -378,7 +378,7 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
     **-x UCG_PLANC_UCX_GATHER_NA_KNTREE_INTRA_DEGREE=**_3_
 
-**关于Gatherv指定算法的说明<a name="title4407mcpsimp"></a>**
+**关于Gatherv指定算法的说明**
 
 -   在选用算法3时，采用了K-nomial算法，可通过调整K值参数值，寻找最优参数值，从而获得最佳性能。命令示例如下：
 
@@ -390,39 +390,39 @@ Hyper MPI在默认情况下根据包长、每个节点的进程数（PPN）和�
 
     **-x UCG_PLANC_UCX_GATHERV_NA_KNTREE_INTRA_DEGREE=**_3_
 
-#### 推荐命令<a name="ZH-CN_TOPIC_0000002533293119"></a>
+### 推荐命令
 
 在调用Hyper MPI运行应用时，可能会同时调用Allreduce、Bcast、Barrier、Alltoallv、Allgatherv、Gatherv和Scatterv操作，此时的推荐算法命令示例如下（鲲鹏芯片）：
 
 **mpirun -np** _16_ **-N** _2_ **--hostfile hf --map-by socket --rank-by core --bind-to core -x UCX_TLS=sm,rc_x -x UCG_PLANC_UCX_BCAST_ATTR=I:**_3_ **-x UCG_PLANC_UCX_ALLREDUCE_ATTR=I:**_6_ **-x UCG_PLANC_UCX_BARRIER_ATTR=I:**_5_**S:**_200_**R:**_0_ **-x UCG_PLANC_UCX_ALLGATHERV_ATTR=I:**_5_**S:**_200_**R:**_0_ **-x UCG_PLANC_UCX_GATHERV_ATTR=I:**_2_ **-x UCG_PLANC_UCX_SCATTERV_ATTR=I:**_1_ **-x UCG_PLANC_UCX_ALLTOALLV_ATTR=I:**_1_ **test_case**
 
-#### 特性支持与功能回退说明<a name="ZH-CN_TOPIC_0000002501533072"></a>
+### 特性支持与功能回退说明
 
 Hyper MPI中并非每一个算法都支持所有的场景，以下几种场景属于部分算法支持。
 
-##### 场景一：节点进程不均衡（即PPN不均衡）<a name="title6357mcpsimp"></a>
+#### 场景一：节点进程不均衡（即PPN不均衡）
 
 PPN：Processes Per Node，每节点进程数。
 
 使用**mpirun**命令提交任务不指定PPN或者使用rankfile等情况下，会出现节点进程不均衡的场景，当指定Hyper MPI中Allreduce算法11、13、14，Allgatherv算法6，Scatterv算法3，Barrier算法10，Alltoallv算法2时，会自动回退至支持的算法。
 
-##### 场景二：Socket进程不均衡（即PPS不均衡）<a name="title6362mcpsimp"></a>
+#### 场景二：Socket进程不均衡（即PPS不均衡）
 
 PPS：Processes Per Socket，每CPU插槽进程数。
 
 使用**mpirun**命令提交任务不指定PPS或者使用rankfile等情况下，会出现Socket进程不均衡的场景，当指定Hyper MPI中Allreduce算法13、14时，会自动回退至支持的算法。
 
-##### 场景三：非对易操作<a name="title6367mcpsimp"></a>
+#### 场景三：非对易操作
 
 MPI标准支持用户在Allreduce内进行自定义数学操作，即不局限于求和（MPI_SUM）、乘积（MPI_PROD）等MPI内置的数学操作；用户在自定义数学操作时会出现操作本身不对易的情况，如矩阵乘法。Allreduce算法1支持此类操作。
 
 当用户指定算法不是算法1时，Hyper MPI会根据数据包大小回退成算法1（中小包）。
 
-##### 场景四：指定--bind-to none或者--bind-to board<a name="title6371mcpsimp"></a>
+#### 场景四：指定--bind-to none或者--bind-to board
 
 当MPI指定--bind-to为none或者board时，Allreduce算法3、6、8、13、14和Barrier算法3、5、7不支持此场景，会自动回退至支持的算法。
 
-##### 场景五：发送的数量count小于所有节点总进程数np或所有节点进程数减一<a name="title6374mcpsimp"></a>
+#### 场景五：发送的数量count小于所有节点总进程数np或所有节点进程数减一
 
 总进程数np即通过mpirun -np参数指定的所有MPI进程的总数。其计算逻辑为：np = 节点数 × PPN。
 
@@ -430,43 +430,43 @@ MPI标准支持用户在Allreduce内进行自定义数学操作，即不局限�
 
 当发送的数量count小于所有节点进程数减一（np-1）时，Bcast算法14和Bcast卸载算法3、4不支持此场景，会自动回退至支持的算法。
 
-##### 场景六：发送的数量count对ppn取余不等于0<a name="title6379mcpsimp"></a>
+#### 场景六：发送的数量count对ppn取余不等于0
 
 当发送的数量count对ppn取余不等于0时，Allreduce算法13不支持此场景，会自动回退至支持的算法。
 
-##### 场景七：PPS为1<a name="title6382mcpsimp"></a>
+#### 场景七：PPS为1
 
 当PPS=1时，Allreduce算法14不支持此场景，会自动回退至支持的算法。
 
-##### 场景八：PPN为1<a name="title6385mcpsimp"></a>
+#### 场景八：PPN为1
 
 当PPN=1时，Allreduce算法11、13、14，Allgatherv算法6，Scatterv算法3，Barrier算法10，Alltoallv算法2不支持此场景，会自动回退至支持的算法。
 
-##### 场景九：np不为二的N次方<a name="title6388mcpsimp"></a>
+#### 场景九：np不为二的N次方
 
 当np不为二的N次方时，Allreduce算法11，Barrier算法10不支持此场景，会自动回退至支持的算法。
 
-##### 场景十：np为奇数<a name="title6391mcpsimp"></a>
+#### 场景十：np为奇数
 
 当np为奇数时，Hyper MPI中Allgatherv算法1不支持此场景，会自动回退至支持的算法。
 
-##### 场景十一：指定--rank-by node或者--rank-by board<a name="title6394mcpsimp"></a>
+#### 场景十一：指定--rank-by node或者--rank-by board
 
 当MPI指定--rank-by node或者--rank-by board时，Alltoallv算法2和Scatterv算法3不支持此场景，将自动回退至支持的算法。
 
-##### 场景十二：节点数为1<a name="title6397mcpsimp"></a>
+#### 场景十二：节点数为1
 
 当节点数为1时，Hyper MPI中Alltoallv算法2、Allgatherv算法6和Scatterv算法3不支持此场景，将自动回退至支持的算法。
 
-##### 场景十三：sendbuf为MPI_IN_PLACE<a name="title6400mcpsimp"></a>
+#### 场景十三：sendbuf为MPI_IN_PLACE
 
 当sendbuf为MPI_IN_PLACE时，Hyper MPI中Alltoallv所有算法和Scatterv算法3不支持此场景，回退到Open MPI。
 
-##### 场景十四：Alltoallv集合操作send或recv total size超过2^32 - 1<a name="title6403mcpsimp"></a>
+#### 场景十四：Alltoallv集合操作send或recv total size超过2^32 - 1
 
 此场景下，Hyper MPI中Alltoallv算法2（node-aware plummer）由于是运行时数据，无法在回退时给出判断，会在运行时报错，并给出提示“Alltoallv node-aware plummer don't support datasize >= 2^32 bytes”。
 
-##### 场景十五：Alltoallv集合操作节点内所有进程sendcounts总和超过2^31<a name="section157041038112412"></a>
+#### 场景十五：Alltoallv集合操作节点内所有进程sendcounts总和超过2^31
 
 此场景下，Hyper MPI中Alltoallv算法2（node-aware plummer）由于是运行时数据，无法在回退时给出判断，会在运行时报错，并给出提示“Alltoallv node-aware plummer gatherv phase don't support displs >= 2^31 bytes”，sendcounts总和计算公式如下：
 
@@ -474,33 +474,33 @@ MPI标准支持用户在Allreduce内进行自定义数学操作，即不局限�
 
 其中，p为总进程数；ppn为每节点进程数；sendcounts[i]为节点内第i个进程的sendcounts数组。
 
-##### 场景十六：Alltoallv集合操作各进程sendcounts和recvcounts大小不一致<a name="title6411mcpsimp"></a>
+#### 场景十六：Alltoallv集合操作各进程sendcounts和recvcounts大小不一致
 
 此场景下，若命令参数中不指定Alltoallv的具体算法，可能会出现不同进程回退到不同算法的情况，导致程序无法正常运行。在确保各进程sendcounts和recvcounts大小一致的情况下，可以不指定Alltoallv的具体算法，默认选择性能最优算法。
 
-##### 场景十七：进程数小于3<a name="title6414mcpsimp"></a>
+#### 场景十七：进程数小于3
 
 当进程数小于3时，Bcast卸载算法1不支持此场景，将自动回退至支持的算法。
 
-##### 场景十八：进程数小于4<a name="title6417mcpsimp"></a>
+#### 场景十八：进程数小于4
 
 当进程数小于4时，Bcast卸载算法2不支持此场景，将自动回退至支持的算法。
 
-##### 场景十九：Alltoallv plummer-opt算法没开启USE_SHM_POOL特性<a name="section33801938165614"></a>
+#### 场景十九：Alltoallv plummer-opt算法没开启USE_SHM_POOL特性
 
 当指定plummer-opt算法时，未设置UCG_USE_SHM_POOL为y，将自动回退至支持的算法。
 
-### KuComm使用说明<a name="ZH-CN_TOPIC_0000002501373220"></a>
+## KuComm使用说明
 
 Hyper MPI在HMPI层集合通信coll框架下新增KuComm分层拓扑组件，提供分层次拓扑框架能力。该框架的核心是根据集群的物理硬件拓扑（节点 - Socket - Core）进行分层，旨在为不同层级（如节点间、节点内、Socket内）的通信域，选择并执行最适合、性能最高的集合通信算法。
 
 当前版本提供Bcast/Alltoall的阻塞集合操作接口，其他集合操作及点对点接口复用Hyper MPI原有的功能。该组件为后续不同层级通信域使用各自最适合的集合通信组件，进行极致性能优化提供了良好基础。
 
-**组件使能方式<a name="title2670mcpsimp"></a>**
+**组件使能方式**
 
 通过在mpirun命令中添加 --mca coll_kucomm_priority 100 将KuComm组件的优先级设为100（高于其他所有集合通信组件的默认优先级），即可使能KuComm组件。
 
-**命令示例<a name="title2673mcpsimp"></a>**
+**命令示例**
 
 以4节点，每个节点4进程为例
 
@@ -512,22 +512,22 @@ Hyper MPI在HMPI层集合通信coll框架下新增KuComm分层拓扑组件，提
 
     mpirun -np 16 -N 4 --hostfile hf4 -x UCX_TLS=sm,rc  **--mca coll_kucomm_priority 100**  osu_bcast
 
-**特性支持与回退条件<a name="title2682mcpsimp"></a>**
+**特性支持与回退条件**
 
 - 当前KuComm组件仅支持Bcast和Alltoall接口，其他接口不会进入KuComm组件。
 - 当前KuComm组件仅支持单线程场景调用Bcast和Alltoall接口。
 - 当前KuComm组件仅支持多节点进程分布均匀的场景调用Bcast和Alltoall接口，否则会自动回退到Hyper MPI原有的Bcast和Alltoall接口。
 - 当前KuComm组件暂不支持单节点Alltoall接口的调用，会自动回退到Hyper MPI原有的Alltoall接口。
 
-### KuRMCL使用说明<a name="ZH-CN_TOPIC_0000002771195762"></a>
+## KuRMCL使用说明
 
 Hyper MPI在HMPI层集合通信coll框架中的UCG组件下新增KuRMCL组件，提供Neighbor_Alltoallw_init的通信接口，该通信接口目前实现linear算法。
 
-**组件使能方式<a name="section977642485011"></a>**
+**组件使能方式**
 
 KuRMCL集成在UCG组件中，故通过--mca coll_ucg_priority 100将ucg组件的优先级设为100（高于其它所有集合通信组件的默认优先级）以使能ucg。再通过-x UCG_PLANC=ucx,kurmcl使能KuRMCL组件。若使能ucg且使能KuRMCL后欲使用ucg中其它Neighbor_Alltoallw算法，可通过修改算法的优先级score达成（本算法默认优先级为20），如令-x UCG_PLANC_KURMCL_NEIGHBOR_ALLTOALLW_ATTR=I:1S:0可将KuRMCL中算法优先级设为0，再将拟使能算法的优先级设为任意正数即可。
 
-**命令示例<a name="section1775593811506"></a>**
+**命令示例**
 
 以4节点，每节点4进程为例。
 
@@ -547,9 +547,9 @@ KuRMCL集成在UCG组件中，故通过--mca coll_ucg_priority 100将ucg组件�
 
     mpirun -np 16 -N 4 --hostfile hf4  **--mca coll\_ucg\_priority 100** **-x UCG\_PLANC=ucx,kurmcl**  -x UCG_PLANC_KURMCL_NEIGHBOR_ALLTOALLW_ATTR=I:1S:0 -x UCX_TLS=sm,rc
 
-### 命令说明及示例<a name="ZH-CN_TOPIC_0000002533333073"></a>
+## 命令说明及示例
 
-#### 传输模式选择说明<a name="ZH-CN_TOPIC_0000002533293121"></a>
+### 传输模式选择说明
 
 执行以下命令，可查看网络设备及支持的传输模式。
 
@@ -578,11 +578,11 @@ KuRMCL集成在UCG组件中，故通过--mca coll_ucg_priority 100将ucg组件�
 
 建议：Mellanox网卡环境使用ud_x与shm组合传输模式，鲲鹏RoCE网卡环境使用ud和shm组合的传输模式，原因是ud模式下创建QP的数量远低于rc模式且通信速率较快，鲲鹏RoCE网卡环境不支持ud_x模式。
 
-#### 进程分布<a name="ZH-CN_TOPIC_0000002501533074"></a>
+### 进程分布
 
 建议每个MPI任务在不同节点上分布的进程数一致，并增加--bind-to core --map-by socket --rank-by core，使进程在每个节点的Socket上连续均匀的分布，避免算法切换导致性能不达预期。
 
-#### 关闭OOB功能<a name="ZH-CN_TOPIC_0000002533333075"></a>
+### 关闭OOB功能
 
 建议测试Benchmark（例如OSU、GPCNET等）时，在命令行增加-x UCG_PLANC_UCX_USE_OOB=no，关闭复用OOB（out-of-band）资源功能，以提升Hyper MPI任务的性能。
 
@@ -590,7 +590,7 @@ KuRMCL集成在UCG组件中，故通过--mca coll_ucg_priority 100将ucg组件�
 
 **mpirun -np** _16_ **-x UCG_PLANC_UCX_USE_OOB=no** **osu_barrier**
 
-#### 多网络平面场景使用说明<a name="ZH-CN_TOPIC_0000002533293123"></a>
+### 多网络平面场景使用说明
 
 如果mpirun命令的运行环境中存在多个不同的网络平面，即UCX模块使用了多个不同网段的网口，则需要在mpirun命令的启动参数中额外增加-x UCX_RC_VERBS_ROCE_LOCAL_SUBNET=y和-x UCX_UD_VERBS_ROCE_LOCAL_SUBNET=y参数，否则会因网络不通导致下发任务无法继续执行。
 
@@ -598,7 +598,7 @@ KuRMCL集成在UCG组件中，故通过--mca coll_ucg_priority 100将ucg组件�
 
 **mpirun -np** _16_ **-N** _16_ **-x PATH -x LD_LIBRARY_PATH -x UCX_RC_VERBS_ROCE_LOCAL_SUBNET=y -x UCX_UD_VERBS_ROCE_LOCAL_SUBNET=y -x UCX_NET_DEVICES=**_mlx5_0:1_**,**_mlx5_1:1_ **osu_init**
 
-#### HUCX RC多网口容错<a name="ZH-CN_TOPIC_0000002501533076"></a>
+### HUCX RC多网口容错
 
 Hyper MPI中HUCX实现了RC（Reliably Connected）多网口容错（rc_failover）功能。该功能使用多个网口，通过自动检测网口异常状态并将业务流量切换至可用网口上实现容错，减少业务因网络组件故障而异常终止的概率。
 
@@ -625,7 +625,7 @@ Hyper MPI中HUCX实现了RC（Reliably Connected）多网口容错（rc_failover
 
 **mpirun -np** _64_ **-N** _32_ **--hostfile hf -x UCX_TLS=rc_f -x UCX_MAX_EAGER_RAILS=**_2_ **-x UCX_LOCAL_CONN_SAME_DEV=**_y_ **-x UCX_MAX_AUX_RAILS=**_2_ **-x UCX_AUX_TIMEOUT=3s osu_bcast**
 
-#### 启动时延优化<a name="ZH-CN_TOPIC_0000002501373224"></a>
+### 启动时延优化
 
 通过在mpirun命令行中加入如下参数来优化启动选项：
 
@@ -642,7 +642,7 @@ Hyper MPI中HUCX实现了RC（Reliably Connected）多网口容错（rc_failover
 
 **mpirun --mca osc ^ucx --mca pml ucx -np** _32_ **-x UCX_TLS=sm,rc_v --hostfile file -x UCX_NET_DEVICES=**_mlx5_0:1_ **--mca oob_tcp_if_include** _enp125s0f0_ **-x PATH -x LD_LIBRARY_PATH osu_init**
 
-#### 命令示例<a name="ZH-CN_TOPIC_0000002533333077"></a>
+### 命令示例
 
 Hyper MPI使用MPI_Allreduce算法6、MPI_Barrier算法5和MPI_Bcast算法3能获得较优的性能指标。
 
@@ -661,7 +661,7 @@ Hyper MPI使用MPI_Allreduce算法6、MPI_Barrier算法5和MPI_Bcast算法3能�
 >![](public_sys-resources/icon-note.gif) **说明：**
 >IB和RoCE两种网络环境均使用鲲鹏服务器架构和Mellanox类型的网卡。
 
-#### SDMA使用场景说明<a name="ZH-CN_TOPIC_0000002533293125"></a>
+### SDMA使用场景说明
 
 System Direct memory access（SDMA）是系统中负责数据的高带宽低延迟搬运的模块，是一种分布式分离式的DMA引擎。当前HMPI默认未开启SDMA，若需使用SDMA，需要在mpirun命令的启动参数中显式增加“-x UCX_TLS=sdma”参数。SDMA需要与posix或sysv同时使用，即“-x UCX_TLS=posix,sdma”或“-x UCX_TLS=sysv,sdma”。推荐鲲鹏920 72F系列使用Hyper MPI加SDMA的场景为PPN不大于128。
 
@@ -669,7 +669,7 @@ System Direct memory access（SDMA）是系统中负责数据的高带宽低延�
 
 **mpirun --allow-run-as-root -np** _2_ **-x UCX_TLS=posix,sdma osu_bw**
 
-#### Stars使用场景说明<a name="ZH-CN_TOPIC_0000002501533078"></a>
+### Stars使用场景说明
 
 MPI应用使用非阻塞集合通信接口，将通信任务卸载到Stars硬件执行，释放出的CPU资源用于执行其它计算任务，适用于大包通信的场景。推荐鲲鹏920 72F系列使用Hyper MPI加Stars的场景为单通信域进程数不大于1024。编程范式可参考如下示例：
 
@@ -681,7 +681,7 @@ MPI_Wait(); // 等待通信完成
 
 使用Stars时，需要在mpirun命令的启动参数中指定Stars集合通信算法，比如-x UCG_PLANC_STARS_IBCAST_ATTR=I:{算法编号}S，详细示例说明请参见[RoCE网络环境Stars集合通信卸载命令示例](#li12956143113403)。
 
-#### MPI超时日志分析脚本使用说明<a name="ZH-CN_TOPIC_0000002501373226"></a>
+### MPI超时日志分析脚本使用说明
 
 HMPI提供了各类卡住问题的超时日志打印来辅助增强定位的能力，通过日志可以区分出发送端和接收端，能够指导进行溯源到根因进程（节点）。超时日志需要通过mpi_logparser.py来解析。
 
@@ -702,7 +702,7 @@ HMPI提供了各类卡住问题的超时日志打印来辅助增强定位的能�
 ```
 mpi_logparser.py -f output.log
 ```
-### 修改 MPI 的默认行为（可选）<a name="ZH-CN_TOPIC_0000002810630165"></a>
+## 修改 MPI 的默认行为（可选）
 
 用户**如果需要修改 HMPI 的默认行为，**可以修改  **hmpi目录**下的  **etc/openmpi-mca-params.conf**  文件，并在**hucx**目录下**新增** **etc/ucx.conf**  文件。
 
@@ -755,19 +755,19 @@ mpi_logparser.py -f output.log
         ```
 
 
-## FAQ<a name="ZH-CN_TOPIC_0000002533293127"></a>
+# FAQ
 
-### 故障处理流程<a name="ZH-CN_TOPIC_0000002501533080"></a>
+## 故障处理流程
 
 Hyper MPI提交任务出现异常或者报错时，可通过“回退法”来定位故障原因，并通过以下步骤进行故障处理。
 
-**操作步骤<a name="title3090mcpsimp"></a>**
+**操作步骤**
 
 1. 切换成默认算法（不指定算法编号）。
     - 如无故障，说明指定算法不支持当前场景，可联系华为技术支持获取帮助。
     - 如仍有故障，执行[步骤2](#d1e6521)。
 
-2. <a name="d1e6521"></a>屏蔽coll-ucg模块。
+2.屏蔽coll-ucg模块。
 
     在**mpirun**命令中增加--mca coll ^ucg参数进行提交。如无故障，说明Open MPI支持此场景但Hyper MPI不支持。
 
@@ -776,9 +776,9 @@ Hyper MPI提交任务出现异常或者报错时，可通过“回退法”来�
     - Open MPI本身不支持该场景。
     - MPI使用方法不当。可从环境变量设置、MPI安装等多方面进行排查，具体故障可参考故障处理其他章节。
 
-### 作业进程数过大，报错：There are not enough slots available...<a name="ZH-CN_TOPIC_0000002533333081"></a>
+## 作业进程数过大，报错：There are not enough slots available...
 
-**现象描述<a name="title3559mcpsimp"></a>**
+**现象描述**
 
 提交MPI作业的进程数大于集群作业执行节点CPU总核数，导致**mpirun**命令运行失败。
 
@@ -821,11 +821,11 @@ launch.
 >![](public_sys-resources/icon-note.gif) **说明：**
 >1025：表示提交MPI作业的进程数。
 
-**可能原因<a name="title3571mcpsimp"></a>**
+**可能原因**
 
 运行**mpirun**命令时的进程数大于集群作业执行节点CPU总核数。
 
-**恢复步骤<a name="title3575mcpsimp"></a>**
+**恢复步骤**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
 2. 执行以下命令，查询每个作业执行节点的CPU核数。
@@ -864,9 +864,9 @@ launch.
     All tests are success
     ```
 
-### 多节点运行mpirun时异常<a name="ZH-CN_TOPIC_0000002501533082"></a>
+## 多节点运行mpirun时异常
 
-**现象描述<a name="title1621mcpsimp"></a>**
+**现象描述**
 
 - 多节点运行**mpirun**命令时，无任何反应。运行**top**命令时，无**mpirun**进程。
 - 多节点运行**mpirun**命令时，出现如下报错信息：
@@ -888,19 +888,19 @@ launch.
     [arm-node88:57923] *** and potentially your MPI job)
     ```
 
-**可能原因<a name="title1653mcpsimp"></a>**
+**可能原因**
 
 多节点运行**mpirun**命令时，存在节点与节点间不能互相通信。
 
-**恢复步骤<a name="title1657mcpsimp"></a>**
+**恢复步骤**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
 2. 检查所有节点是否都安装Hyper MPI且各节点安装路径是否一致，或者检查Hyper MPI是否安装在已挂载的共享目录上。
 3. 检查环境变量是否配置正确。详情请参见《Kunpeng HPCKit 26.2.0 安装指南》中“安装卸载HPCKit > 设置环境变量”。
 
-### 多节点运行mpirun时报某个文件无法找到或打开<a name="ZH-CN_TOPIC_0000002501373230"></a>
+## 多节点运行mpirun时报某个文件无法找到或打开
 
-**现象描述<a name="title4779mcpsimp"></a>**
+**现象描述**
 
 - 多节点运行**mpirun**命令时，报某个.so文件无法找到或打开。
 
@@ -918,7 +918,7 @@ launch.
     bash: /Hyper-MPI_x.x.x_aarch64_CentOS7.6_GCCx.x.x_MLNX-OFED5.0/ompi/bin/orted: No such file or directory
     ```
 
-**可能原因<a name="title4796mcpsimp"></a>**
+**可能原因**
 
 - 报某个.so文件无法找到或打开。
 
@@ -928,7 +928,7 @@ launch.
 
     两个节点Hyper MPI安装路径不同。
 
-**恢复步骤<a name="title4803mcpsimp"></a>**
+**恢复步骤**
 
 - 报某个.so文件无法找到或打开。
     1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
@@ -938,9 +938,9 @@ launch.
     1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
     2. 检查所有节点是否都安装Hyper MPI且各节点安装路径是否一致，或者检查Hyper MPI是否安装在已挂载的共享目录上。
 
-### 运行MPI作业提示网络设备内存无法分配<a name="ZH-CN_TOPIC_0000002533333083"></a>
+## 运行MPI作业提示网络设备内存无法分配
 
-**现象描述<a name="title1669mcpsimp"></a>**
+**现象描述**
 
 运行MPI作业时，提示网络设备内存无法分配：
 
@@ -948,11 +948,11 @@ launch.
 ERROR ibv_open_device(mlx5_0) failed: Cannot allocate memory
 ```
 
-**可能原因<a name="title1673mcpsimp"></a>**
+**可能原因**
 
 MPI作业执行节点内存不足，导致提示网络设备内存无法分配。
 
-**恢复步骤<a name="title1676mcpsimp"></a>**
+**恢复步骤**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
 2. 执行以下命令，查看作业执行节点上正在运行的进程。
@@ -961,9 +961,9 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
 
 3. 关闭与MPI作业执行无关的进程。
 
-### 指定网卡名称错误，报错：network device '***' is not available<a name="ZH-CN_TOPIC_0000002533293131"></a>
+## 指定网卡名称错误，报错：network device '***' is not available
 
-**现象描述<a name="title2034mcpsimp"></a>**
+**现象描述**
 
 提交MPI作业时指定的网卡名称错误导致**mpirun**命令运行失败。
 
@@ -975,14 +975,14 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
 [1632383945.549496] [arm-node132:2635376:0] ucp_context.c:732 UCX WARN network device 'mlx5_0:2' is not available, please use one or more of: 'enp189s0f0'(tcp), 'enp1s0'(tcp), 'mlx5_0:1'(ib)
 ```
 
-**可能原因<a name="title2043mcpsimp"></a>**
+**可能原因**
 
 运行**mpirun**命令时指定的网卡资源名称有误。
 
-**恢复步骤<a name="title2047mcpsimp"></a>**
+**恢复步骤**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
-2. <a name="d1e7211"></a>执行以下命令，查询当前作业执行节点所有可用的网卡名称。
+2.执行以下命令，查询当前作业执行节点所有可用的网卡名称。
 
     **ibdev2netdev**
 
@@ -1001,9 +1001,9 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
     >- AllReduce：表示指定的运行作业。
     >- mlx5_0:1：表示[步骤2](#d1e7211)查询到的网卡名称。
 
-### 指定网络类型错误，提示指定的网络类型不可用<a name="ZH-CN_TOPIC_0000002501533084"></a>
+## 指定网络类型错误，提示指定的网络类型不可用
 
-**现象描述<a name="title4576mcpsimp"></a>**
+**现象描述**
 
 - 提交MPI作业时指定的网络类型错误导致**mpirun**命令运行失败。
 
@@ -1029,14 +1029,14 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
     UCX WARN transport 'rc_x' is not available, please use one or more of: cma, ib, mm, posix, rc, rc_v, rc_verbs, self, shm, sm, sysv, tcp, ud, ud_v, ud_verbs
     ```
 
-**可能原因<a name="title4596mcpsimp"></a>**
+**可能原因**
 
 运行**mpirun**命令时指定了无效的-x UCX_TLS参数，不同网络设备所支持的传输模式不同。
 
-**恢复步骤<a name="title4600mcpsimp"></a>**
+**恢复步骤**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
-2. <a name="d1e7346"></a>执行以下命令，查询当前作业执行节点所有可用的网卡类型以及相应的网络协议。
+2.执行以下命令，查询当前作业执行节点所有可用的网卡类型以及相应的网络协议。
 
     **ucx_info -d**
 
@@ -1057,9 +1057,9 @@ MPI作业执行节点内存不足，导致提示网络设备内存无法分配�
     >- mlx5_0:1：表示[步骤2](#d1e7346)查询到的网卡类型。
     >- rc_mlx5：表示[步骤2](#d1e7346)查询到的网络协议。
 
-### 指定主机名错误，报错：Name or service not known<a name="ZH-CN_TOPIC_0000002501373232"></a>
+## 指定主机名错误，报错：Name or service not known
 
-**现象描述<a name="title2122mcpsimp"></a>**
+**现象描述**
 
 提交MPI作业时指定hostfile中的主机名错误导致**mpirun**命令运行失败。
 
@@ -1108,11 +1108,11 @@ in your environment. We apologize for the problem.
 [arm-node132:2640389] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 ```
 
-**可能原因<a name="title2131mcpsimp"></a>**
+**可能原因**
 
 运行**mpirun**命令时hf8文件中指定的主机名在局域网中不存在。
 
-**恢复步骤<a name="title2135mcpsimp"></a>**
+**恢复步骤**
 
 1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
 2. 执行以下命令，修改“hf8”文件。
@@ -1147,9 +1147,9 @@ in your environment. We apologize for the problem.
     All tests are success
     ```
 
-### 通信过程建链报错：ucp_ep_create(...)failed：Destination is unreachable<a name="ZH-CN_TOPIC_0000002533333085"></a>
+## 通信过程建链报错：ucp_ep_create(...)failed：Destination is unreachable
 
-**现象描述<a name="title4517mcpsimp"></a>**
+**现象描述**
 
 MPI进程在通信建链中返回如下错误信息：
 
@@ -1157,19 +1157,19 @@ MPI进程在通信建链中返回如下错误信息：
 ucp_ep_create(peer proc=0 peer hostname=6426-node125) failed: Destination is unreachable
 ```
 
-**可能原因<a name="title4521mcpsimp"></a>**
+**可能原因**
 
 ep在与对端建链时，由于网络问题导致建链请求无法到达对端。
 
-**恢复步骤<a name="title4524mcpsimp"></a>**
+**恢复步骤**
 
 - 查看除ucp_ep_create报错之外的报错日志，根据错误日志中的信息在本章中检索有无对应的具体章节。
 - 若本章中能够检索到报错信息，进入具体章节按照说明进行故障排查。
 - 若本章中检索不到报错信息，ucp_ep_create报错中会打印对端节点名，在两端节点上检查网络配置、网卡配置是否有问题。
 
-### 在-x UCX_IB_GID_INDEX命令中指定GID后报错<a name="ZH-CN_TOPIC_0000002533293133"></a>
+## 在-x UCX_IB_GID_INDEX命令中指定GID后报错
 
-**现象描述<a name="title3623mcpsimp"></a>**
+**现象描述**
 
 在-x UCX_IB_GID_INDEX命令中指定无效GID后，出现如下报错：
 
@@ -1183,16 +1183,16 @@ ib_device.c:848 UCX ERROR ibv_query_gid(dev=mlx5_0 port=1 index=10) failed: No s
 pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 ```
 
-**可能原因<a name="title3629mcpsimp"></a>**
+**可能原因**
 
 - 命令行指定的GID与服务器GID不一致。
 - 多台作业执行节点GID不一致。
 
-**恢复步骤<a name="title3634mcpsimp"></a>**
+**恢复步骤**
 
 - 命令行指定的GID与服务器GID不一致。
     1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
-    2. <a name="d1e7678"></a>执行以下命令，查询GID的值。
+    2.执行以下命令，查询GID的值。
 
         **show_gids | grep -E "((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])" | grep v2 | awk '{print $3}'**
 
@@ -1228,9 +1228,9 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 
         **source ~/.bashrc**
 
-### 找不到ARP表项引起的超时报错：ibv_create_ah...failed: Connection timed out<a name="ZH-CN_TOPIC_0000002501533086"></a>
+## 找不到ARP表项引起的超时报错：ibv_create_ah...failed: Connection timed out
 
-**现象描述<a name="title6580mcpsimp"></a>**
+**现象描述**
 
 用户在提交大规模MPI作业时高概率报错建链超时，作业输出日志报错有“Connection timed out”：
 
@@ -1267,19 +1267,19 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 [1693797506.384196] [agent276:1958414:0] ib_device.c:1252 UCX ERROR ibv_create_ah(dlid=49152 sl=0 port=1 src_path_bits=0 dgid=::ffff:192.168.1.62 sgid_index=5 traffic_class=106) on mlx5_0 failed: Connection timed out
 ```
 
-**可能原因<a name="title6587mcpsimp"></a>**
+**可能原因**
 
 - 报错信息为MPI的UCX模块ibv_create_ah部分报出，原因为未在超时时间内获取对端地址。
 - 交换机的ARP防攻击特性，默认配置为限制同一个源IP在1秒内发送的ARP报文数量为30个。Hyper MPI大规模（100+节点）作业启动建链，1秒内会超过30个ARP报文（无ARP缓存情况下），导致ARP丢包，最终导致MPI建链超时。
 - 通过Linux本地ARP缓存表，本地缓存对端地址后，可以从本地ARP表中获取对端地址，无需再次发送ARP请求。
 
-**恢复步骤<a name="title6593mcpsimp"></a>**
+**恢复步骤**
 
 计算节点配置静态ARP表项。
 
-### 由于网卡配置不当引起的超时报错：connect... failed：Connection timed out<a name="ZH-CN_TOPIC_0000002501373234"></a>
+## 由于网卡配置不当引起的超时报错：connect... failed：Connection timed out
 
-**现象描述<a name="title4746mcpsimp"></a>**
+**现象描述**
 
 多节点运行MPI作业，作业无法正常运行，返回如下报错信息：
 
@@ -1288,7 +1288,7 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
 [node167:2042308] pml_ucx.c:426 Error: ucp_ep_create(proc=0) failed: Destination is unreachable
 ```
 
-**可能原因<a name="title4750mcpsimp"></a>**
+**可能原因**
 
 - 防火墙没有关闭，导致建链失败。
 - 如果使用RoCE网络，可能是RoCE网络没有配置，网口没有指定IP地址，通过**show_gids**命令检查发现RoCE网口没有配置IP地址。
@@ -1303,7 +1303,7 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
     n gids found=4
     ```
 
-**恢复步骤<a name="title4763mcpsimp"></a>**
+**恢复步骤**
 
 -   关闭防火墙。
 -   配置RoCE网络。
@@ -1318,9 +1318,9 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
     n gids found=4
     ```
 
-### 由于丢包等网络问题造成的UCP request timeout超时报错<a name="ZH-CN_TOPIC_0000002533333087"></a>
+## 由于丢包等网络问题造成的UCP request timeout超时报错
 
-**现象描述<a name="title3237mcpsimp"></a>**
+**现象描述**
 
 MPI运行过程中卡死，卡死超过五分钟后打印超时警告，日志信息如下：
 
@@ -1328,12 +1328,12 @@ MPI运行过程中卡死，卡死超过五分钟后打印超时警告，日志�
 UCP request timeout! request tag *** local proc: *** peer proc: *** peer hostname: ***
 ```
 
-**可能原因<a name="title3241mcpsimp"></a>**
+**可能原因**
 
 -   使用RoCE网络运行，但是没有配置网卡侧和交换机侧的无损网络，导致通信过程中丢包。
 -   计算节点间的网络线路出现故障。
 
-**恢复步骤<a name="title3246mcpsimp"></a>**
+**恢复步骤**
 
 1.  在日志信息中获取发生超时的请求中对端进程所在计算节点。
 2.  如果没有配置网卡侧和交换机侧的无损网络，需要配置后再运行作业。
@@ -1341,9 +1341,9 @@ UCP request timeout! request tag *** local proc: *** peer proc: *** peer hostnam
 4.  如果网络线路没问题，检查网卡侧或交换机侧的丢包记录，确认硬件上是否丢包。
 5.  如果物理链路和硬件配置上未排查出问题，且使用RC协议，则可以使用UD协议暂时规避问题（RC依赖硬件的重传，而UD软件上会做重传）。
 
-### 由于丢包等网络原因引起的UD超时报错：UD endpoint ...... unhandled timeout error<a name="ZH-CN_TOPIC_0000002533293135"></a>
+## 由于丢包等网络原因引起的UD超时报错：UD endpoint ...... unhandled timeout error
 
-**现象描述<a name="title3480mcpsimp"></a>**
+**现象描述**
 
 运行MPI作业时，报错如下：
 
@@ -1389,22 +1389,22 @@ mpirun noticed that process rank 5 with PID 435171 on node arm-129 exited on sig
 --------------------------------------------------------------------------
 ```
 
-**可能原因<a name="title3485mcpsimp"></a>**
+**可能原因**
 
 -   没有使用补丁版本的HUCX源码包，通过调度器指定UCX_TLS=ud，将MPI作业挂起一段时间再恢复，导致超时报错。
 -   使用RoCE网络运行，但是没有配置网卡侧和交换机侧的无损网络。
 -   计算节点间的网络线路出现了故障。
 
-**恢复步骤<a name="title3491mcpsimp"></a>**
+**恢复步骤**
 
 1.  在对应版本HUCX的最新补丁包中已经支持该需求，下载对应版本的补丁包，重新编译安装。
 2.  如果没有配置网卡侧和交换机侧的无损网络，需要配置后再运行作业。
 3.  如果无损网络没有问题，排查出错节点间的网络线路是否有问题。
 4.  如果物理链路和硬件配置上未排查出问题，可以设置**-x UCX_UD_TIMER_BACKOFF=1 -x UCX_UD_TIMER_TICK=100ms -x UCX_UD_TIMEOUT=600s**增大超时时间，暂时规避问题。
 
-### 运行报错failed to bind memory，但应用仍可以正常结束<a name="ZH-CN_TOPIC_0000002501533088"></a>
+## 运行报错failed to bind memory，但应用仍可以正常结束
 
-**现象描述<a name="title4232mcpsimp"></a>**
+**现象描述**
 
 在单节点或者多节点运行MPI作业，指定-bind-to core，报错“failed to bind memory”。
 
@@ -1424,7 +1424,7 @@ be degraded.
 [node175:06049] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 ```
 
-**可能原因<a name="title4236mcpsimp"></a>**
+**可能原因**
 
 节点上没有插满内存条，导致部分NUMA node没有绑定内存，可以通过**numactl --hardware**命令检查。
 
@@ -1452,14 +1452,14 @@ node   0   1   2   3
 
 其中node1和node3均没有绑定内存。
 
-**恢复步骤<a name="title4242mcpsimp"></a>**
+**恢复步骤**
 
 1.  进程规模较小的情况下，可以尝试指定rankfile，避免进程绑定在没有内存的NUMA上。
 2.  插满内存条。
 
-### Allgatherv算法4指定TCP传输，np大规格执行报错<a name="ZH-CN_TOPIC_0000002533293137"></a>
+## Allgatherv算法4指定TCP传输，np大规格执行报错
 
-**现象描述<a name="title3075mcpsimp"></a>**
+**现象描述**
 
 集合操作Allgatherv算法4执行传输模式为TCP，多节点满核启动进程报错：
 
@@ -1476,35 +1476,35 @@ Authorized users only. All activities may be monitored and reported.
 [1684893256.847887] [hmpi05:11722:0]         tcp_cm.c:705  UCX  ERROR tcp_ep 0x86843a0: reached maximum number of connection retries (25)
 ```
 
-**可能原因<a name="title3082mcpsimp"></a>**
+**可能原因**
 
 TCP建链产生的软中断重度负载，导致CPU无法处理，所以TCP建链超时。对于Allgatherv线性算法，为TCP本身的限制，属于正常现象。
 
-**恢复步骤<a name="title3085mcpsimp"></a>**
+**恢复步骤**
 
 Allgatherv使用TCP传输模式时，优先使用其他算法。
 
-### Allreduce算法8精度问题导致多次执行结果不一致<a name="ZH-CN_TOPIC_0000002501533090"></a>
+## Allreduce算法8精度问题导致多次执行结果不一致
 
-**现象描述<a name="title5607mcpsimp"></a>**
+**现象描述**
 
 应用指定集合操作Allreduce算法8进行多次重复计算，每次浮点计算结果不一致。
 
-**可能原因<a name="title5610mcpsimp"></a>**
+**可能原因**
 
 Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影响浮点计算的精度。
 
-**恢复步骤<a name="title5613mcpsimp"></a>**
+**恢复步骤**
 
 对于精度要求较高的场景，通过指定Allreduce算法1可以规避，保障应用精度一致。
 
-### 超线程环境中rank进程未绑定至逻辑核上<a name="ZH-CN_TOPIC_0000002501373238"></a>
+## 超线程环境中rank进程未绑定至逻辑核上
 
-**现象描述<a name="title4135mcpsimp"></a>**
+**现象描述**
 
 超线程环境中rank进程未绑定至逻辑核上。
 
-**可能原因<a name="title4138mcpsimp"></a>**
+**可能原因**
 
 -   若不指定“--bind-to”的值，Hyper MPI默认其值为“core”。这将导致rank进程绑定在物理核上，而不是逻辑核上。
 
@@ -1515,7 +1515,7 @@ Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影�
 
 -   将“--bind-to”的值指定为“core”，导致rank进程绑定在物理核上，而不是逻辑核上。
 
-**恢复步骤<a name="title4152mcpsimp"></a>**
+**恢复步骤**
 
 将rank进程绑定至逻辑核上，需要将“--bind-to”的值指定为“hwthread”，示例如下：
 
@@ -1525,9 +1525,9 @@ Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影�
 >若需要将rank进程按照逻辑核进行分布，则需要将“--bind-to”和“--map-by”的值均指定为“hwthread”，示例如下：
 >**mpirun -np** _4_ **--map-by hwthread** **--bind-to hwthread** _osu_bcast_
 
-### UCX版本不匹配告警<a name="ZH-CN_TOPIC_0000002533333091"></a>
+## UCX版本不匹配告警
 
-**现象描述<a name="title6569mcpsimp"></a>**
+**现象描述**
 
 运行时报错：
 
@@ -1535,35 +1535,35 @@ Allreduce算法8由于自身算法特性，导致规约顺序无法固定，影�
 UCX WARN UCP version is incompatible, required:x.xx, actual:x.xx
 ```
 
-**可能原因<a name="title6573mcpsimp"></a>**
+**可能原因**
 
 在某个版本的UCX上构建的XUCG和Hyper MPI，但是运行时却警告使用的是另一个版本的UCX，一般是由于系统目录已经存在一个UCX，并且构建XUCG前没有设置正确的UCX环境变量，导致XUCG依赖了错误的UCX版本。
 
-**恢复步骤<a name="title6576mcpsimp"></a>**
+**恢复步骤**
 
 严格按照用户指南构建Hyper MPI，构建XUCG前正确设置UCX的环境变量。
 
-### UCP请求超时<a name="ZH-CN_TOPIC_0000002533293139"></a>
+## UCP请求超时
 
-**现象描述<a name="title2988mcpsimp"></a>**
+**现象描述**
 
 测试OSU集合通信osu_iallgather和osu_iallgatherv时，当size大于32768，UCP request timeout。
 
-**可能原因<a name="title2991mcpsimp"></a>**
+**可能原因**
 
 尝试使用开源Open MPI 4.1.1+Open UCX 1.15.0的环境运行指令，也会出现相同问题，说明问题发生在开源组件上。可能是由于bcopy进行分包，同时默认的接收队列长度不足，导致数据包未被接收。
 
-**恢复步骤<a name="title2994mcpsimp"></a>**
+**恢复步骤**
 
 在运行命令中添加参数“-x UCX_RNDV_THRESH=8192”。
 
-### 运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时出现内存耗尽问题<a name="ZH-CN_TOPIC_0000002501533092"></a>
+## 运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时出现内存耗尽问题
 
-**现象描述<a name="title3593mcpsimp"></a>**
+**现象描述**
 
 在满核（核数576、内存约500GB）下运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw，当使用默认的max_message_size（1MB）时，会出现内存耗尽问题。
 
-**可能原因<a name="title3596mcpsimp"></a>**
+**可能原因**
 
 通过实测及理论分析，运行osu_alltoall/osu_alltoallv/osu_alltoallw/osu_ialltoall/osu_ialltoallv/osu_ialltoallw时，会申请较多的内存，内存占用主要包含以下2个方面：
 
@@ -1587,16 +1587,16 @@ osu_alltoall默认的max_message_size为1MB，按单节点2p、进程数575计�
 >-   UM通信所需要的内存size_um约为4GB。
 >-   单节点满插实际可用内存为471GB。
 
-**恢复步骤<a name="title3617mcpsimp"></a>**
+**恢复步骤**
 
 根据上述公式合理设置max_message_size。例如按最大16节点满核（每个节点的进程数576、内存500GB）计算，在指定-c参数时，建议设置"-m 16384"将max_message_size设置为16KB。
 
 >![](public_sys-resources/icon-note.gif) **说明：**
 >除了通过上述解决方案规避之外，还可以修改用例/应用源码，在调用MPI_Alltoall/MPI_Alltoallv/MPI_Alltoallw/MPI_Ialltoall/MPI_Ialltoallv/MPI_Ialltoallw接口时，将sbuf修改为MPI_IN_PLACE，以降低这些接口使用的内存规模。
 
-### 运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes<a name="ZH-CN_TOPIC_0000002501373240"></a>
+## 运行Alltoallv算法2报错：gatherv phase don't support displs >= 2^31 bytes
 
-**现象描述<a name="title2975mcpsimp"></a>**
+**现象描述**
 
 运行Alltoallv算法2（node-aware plummer）报错如下：
 
@@ -1604,37 +1604,37 @@ osu_alltoall默认的max_message_size为1MB，按单节点2p、进程数575计�
 Alltoallv node-aware plummer gatherv phase don't support displs >= 2^31 bytes
 ```
 
-**可能原因<a name="title2979mcpsimp"></a>**
+**可能原因**
 
 算法不支持节点内所有进程sendcounts总和超过2^31的场景，详见[场景十五：Alltoallv集合操作节点内所有进程sendcounts总和超过2^31](#section157041038112412)。
 
 例如，运行osu应用时，进程数为128，节点数为2，每节点64进程，节点内所有进程sendcounts总和为128*64*count（count为每个sendcounts的值，即发送数据个数，osu中所有sendcounts都相同），当count达到256K时，sendcounts总和为2G，超过2^31，此场景会报出错误日志并退出作业。
 
-**恢复步骤<a name="title2984mcpsimp"></a>**
+**恢复步骤**
 
 sendcounts不能超过Alltoallv算法2的限制，或者改用Alltoallv算法1（Ladd）。
 
-### 环境open files值较大时导致Hyper MPI启动慢<a name="ZH-CN_TOPIC_0000002533333093"></a>
+## 环境open files值较大时导致Hyper MPI启动慢
 
-**现象描述<a name="title4819mcpsimp"></a>**
+**现象描述**
 
 环境ulimit中open files值太大（如1073741816），Hyper MPI在多节点上执行任务，mpirun命令会停滞3分钟。
 
-**可能原因<a name="title4822mcpsimp"></a>**
+**可能原因**
 
 执行SSH之前需要遍历并关闭所有的fd（文件描述符），当环境中使用**ulimit -n**命令设置的open files太大时，Hyper MPI的启动时延会增加。
 
-**恢复步骤<a name="title4826mcpsimp"></a>**
+**恢复步骤**
 
-1.  <a name="p4827mcpsimp"></a>排查是否由于fdmax值过大引起Hyper MPI启动时延慢，排查方法如下：
+1.排查是否由于fdmax值过大引起Hyper MPI启动时延慢，排查方法如下：
 
     在运行命令中添加**--mca plm_base_verbose 11**参数打开日志开关，在打印内容中查找“plm:rsh: close max fd”字段内容，查看当前fdmax值。通常当fdmax值大于1073741816时，启动时延将大于3min，值越大，时延呈线性增加。
 
 2.  若由于fdmax值过大引起Hyper MPI启动时延慢，可以根据需要使用**ulimit -n** _open files值_命令修改当前的open files值，fdmax值会取“当前fd的最大值”与“open files值”的更小者，然后参考[步骤1](#p4827mcpsimp)查看修改的fdmax值是否生效。
 
-### UCX使用SDMA时，报错：UCX ERROR Failed to create sdma_device[0] handle<a name="ZH-CN_TOPIC_0000002533293141"></a>
+## UCX使用SDMA时，报错：UCX ERROR Failed to create sdma_device[0] handle
 
-**现象描述<a name="title2083mcpsimp"></a>**
+**现象描述**
 
 UCX使用SDMA时，出现如下报错：
 
@@ -1642,11 +1642,11 @@ UCX使用SDMA时，出现如下报错：
 UCX ERROR Failed to create sdma_device[0] handle
 ```
 
-**可能原因<a name="title2087mcpsimp"></a>**
+**可能原因**
 
 在开启smmu的环境中，UCX的sm传输层默认会选择SDMA作为共享内存进行数据传输，单IO-Die中SDMA内核驱动默认总通道数为160个，其中包含独立通道数和共享通道数。MPI每启动一个业务进程，UCX会申请该进程所在IO-Die的一个SDMA共享通道。如果SDMA没有申请共享通道，MPI会在初始化阶段报错退出。如果通过命令参数-x UCX_SDMA_SHARED_CHANNEL_MODE=n选择独立通道模式，而SDMA独立通道数量申请不足，MPI同样会在初始化阶段报错退出。
 
-**恢复步骤<a name="title2090mcpsimp"></a>**
+**恢复步骤**
 
 在使用SDMA运行业务之前，需要检查单IO-Die中SDMA内核共享通道是否大于0；如果采用独立通道模式，则需要根据业务规模手动修改SDMA内核独立通道数。由于单IO-Die中SDMA内核共享通道数和独立通道数默认总共为160个，因此可以通过修改共享通道数来间接修改独立通道数。修改方法如下：
 
@@ -1675,9 +1675,9 @@ UCX ERROR Failed to create sdma_device[0] handle
 
         例如，修改共享通道数为8个，则独立通道数为152个，因此该配置允许MPI在使用-x UCX_SDMA_SHARED_CHANNEL_MODE=n时，在单IO-Die中最多启动152个业务进程。
 
-### 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：Invalid argument<a name="ZH-CN_TOPIC_0000002501533094"></a>
+## 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：Invalid argument
 
-**现象描述<a name="title5586mcpsimp"></a>**
+**现象描述**
 
 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：
 
@@ -1686,7 +1686,7 @@ UCX ERROR Failed to create RC QP TX wr:256 sge:5 in1:64 resp:64 RX wr:0 sge:1 re
 UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 resp:0: Invalid argument failed: Invalid argument
 ```
 
-**可能原因<a name="title5590mcpsimp"></a>**
+**可能原因**
 
 当前BIOS配置不支持较多的sge，因为UCX中RC协议默认使用的sge值为5，UD协议默认使用的sge值为6。通过执行**ibv_devinfo -v**命令可以查看当前网口配置支持的最大值max_sge。
 
@@ -1694,15 +1694,15 @@ UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 
 max_sge:    2
 ```
 
-**恢复步骤<a name="title5595mcpsimp"></a>**
+**恢复步骤**
 
 在执行命令中增加参数**-x UCX_RC_VERBS_TX_MIN_SGE=**_2_ **-x UCX_UD_VERBS_TX_MIN_SGE=**_1_。
 
 其中，**UCX_RC_VERBS_TX_MIN_SGE**配置为**ibv_devinfo -v**命令查询出的max_sge值；**UCX_UD_VERBS_TX_MIN_SGE**配置为max_sge-1。
 
-### 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：No space left on device<a name="ZH-CN_TOPIC_0000002501373242"></a>
+## 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：No space left on device
 
-**现象描述<a name="title3404mcpsimp"></a>**
+**现象描述**
 
 运行MPI作业，指定传输协议为RC或者UD时创建qp报错：
 
@@ -1711,7 +1711,7 @@ UCX ERROR Failed to create RC QP TX wr:256 sge:5 in1:64 resp:64 RX wr:0 sge:1 re
 UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 resp:0: No space left on device failed: No space left on device
 ```
 
-**可能原因<a name="title3408mcpsimp"></a>**
+**可能原因**
 
 当MPI作业的建链数过大，所需qp数量超过硬件最大限制而资源不足时，会发生该报错。通过执行**ibv_devinfo -v**命令可以查看网口能够创建的最大qp数量max_qp。
 
@@ -1719,16 +1719,16 @@ UCX ERROR Failed to create UD QP TX wr:256 sge:6 inl:64 resp:0 RX wr:4096 sge:1 
 max_qp:    1048576
 ```
 
-**恢复步骤<a name="title3413mcpsimp"></a>**
+**恢复步骤**
 
 为了确保MPI作业能够正常运行，可以尝试从以下两个方面进行优化：
 
 -   增加MPI作业使用的网口数量，以减少单一网口所需创建的qp数量。例如，使用两个及以上网口进行通信。
 -   减少MPI作业所需qp数量，例如，尝试优化进程排布以减少建链数。
 
-### 运行MPI作业，并启用Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：ibv_wr_complete fail, ret 12<a name="ZH-CN_TOPIC_0000002533333095"></a>
+## 运行MPI作业，并启用Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：ibv_wr_complete fail, ret 12
 
-**现象描述<a name="title3256mcpsimp"></a>**
+**现象描述**
 
 运行MPI作业，并使能Stars集合通信卸载，指定Stars传输协议为rc_acc时报错：
 
@@ -1736,18 +1736,18 @@ max_qp:    1048576
 ibv_wr_complete fail, ret 12
 ```
 
-**可能原因<a name="title3260mcpsimp"></a>**
+**可能原因**
 
 Stars部分算法（如Bcast算法3、4，Allgatherv算法1）在ibv qp上下发的任务数较多，在作业进程数较大的场景下可能产生qp队列溢出的情况，造成以上报错。
 
-**恢复步骤<a name="title3263mcpsimp"></a>**
+**恢复步骤**
 
 -   增大Stars RC qp队列深度，可通过“UCG_PLANC_STARS_RC_TX_QUEUE_LEN”参数设置，默认为1024，建议设置为8192。
 -   建议使用Stars卸载时单通信域进程不超过1024进程。
 
-### 运行MPI作业，网卡驱动报错：transport retry counter exceeded<a name="ZH-CN_TOPIC_0000002533293143"></a>
+## 运行MPI作业，网卡驱动报错：transport retry counter exceeded
 
-**现象描述<a name="title4480mcpsimp"></a>**
+**现象描述**
 
 运行MPI作业，网卡驱动报错：
 
@@ -1755,11 +1755,11 @@ Stars部分算法（如Bcast算法3、4，Allgatherv算法1）在ibv qp上下发
 rc_verbs_iface.c:120 send completion with error: transport retry counter exceeded [qpn 0x272 wrid 0x1 vendor_err 0x15]
 ```
 
-**可能原因<a name="title4484mcpsimp"></a>**
+**可能原因**
 
 HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件重试机制；HUCX在初始化传输层时会配置默认的RC超时时间与重试次数，当数据在集群中传输较慢时，如果超出配置的总超时时间，网卡会返回给HUCX超时事件，HUCX获取到对应超时事件后退出应用。
 
-**恢复步骤<a name="title4487mcpsimp"></a>**
+**恢复步骤**
 
 -   增大RC单次请求超时时间，可通过“UCX_RC_TIMEOUT”参数设置，默认为1s。
 -   增大RC超时的重传次数，可通过“UCX_RC_RETRY_COUNT”参数设置，默认为7次。
@@ -1770,9 +1770,9 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 >-   若参数设置过小，在某些场景（例如网络链路发生拥塞）下会导致网卡超时，应用不稳定，性能下降。
 >-   若遇到超时错误，建议逐步增大该值并观察结果，合理值需略高于网络最大延迟，避免极端调高。
 
-### 管理、计算网卡都使用板载网卡并安装RDMA驱动，跑多节点OSU集合通信测试不指定网卡报错<a name="ZH-CN_TOPIC_0000002501533096"></a>
+## 管理、计算网卡都使用板载网卡并安装RDMA驱动，跑多节点OSU集合通信测试不指定网卡报错
 
-**现象描述<a name="title3759mcpsimp"></a>**
+**现象描述**
 
 管理、计算网卡都使用板载网卡并安装RDMA驱动，在多节点OSU集合通信测试中，不指定网卡会报错，报错信息中提示流量走到管理口：
 
@@ -1780,25 +1780,25 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 [node35:1880003:0:1880003]       ud_ep.c:282  Fatal: UD endpoint 0xaaaae8a908c0 to :0: unhandled timeout error with local dev name:roceo1 remote dev gid:[subnet prefix:0 interface id:19004742ffff0000]
 ```
 
-**可能原因<a name="title3763mcpsimp"></a>**
+**可能原因**
 
 板载网卡驱动将管理网口和计算网口都识别为RDMA网口，HMPI不同进程可能分别选择管理网口和计算网口进行通信，由于管理网络和计算网络不通导致报错。
 
-**恢复步骤<a name="title3766mcpsimp"></a>**
+**恢复步骤**
 
 在运行MPI应用时只指定计算网口为可用的RDMA网口，排除管理网口。
 
-### 满核运行集合通信(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)节点卡住挂死<a name="ZH-CN_TOPIC_0000002501373244"></a>
+## 满核运行集合通信(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)节点卡住挂死
 
-**现象描述<a name="title5566mcpsimp"></a>**
+**现象描述**
 
 在满核下运行 (i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)，当使用默认的max_message_size（1MB）时，节点会卡住挂死。
 
-**可能原因<a name="title5569mcpsimp"></a>**
+**可能原因**
 
 运行集合通信需要的内存超出节点实际内存。下图给出了不同OSU版本部分集合通信占用内存的情况。
 
-**图 1**  不同OSU版本节点内占用内存分析<a name="fig132mcpsimp"></a>
+**图 1**  不同OSU版本节点内占用内存分析
 ![](figures/不同OSU版本节点内占用内存分析.png "不同OSU版本节点内占用内存分析")
 
 >![](public_sys-resources/icon-note.gif) **说明：**
@@ -1806,13 +1806,13 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 >-   np -- 总进程数。
 >-   max_msg_size -- 指定集合通信最大包长。
 
-**恢复步骤<a name="title5582mcpsimp"></a>**
+**恢复步骤**
 
 根据单节点实际内存，代入不同OSU版本的(i)osu_alltoall(v)/(i)osu_scatter(v)/(i)osu_gather(v)内存占用公式中计算max_msg_size，在mpirun命令中通过-m参数指定最大包长的值。
 
-### 在MPI线程中使用fork方法新建线程，导致运行时报错<a name="ZH-CN_TOPIC_0000002533333097"></a>
+## 在MPI线程中使用fork方法新建线程，导致运行时报错
 
-**现象描述<a name="title6533mcpsimp"></a>**
+**现象描述**
 
 在部分服务器上使用MPI运行osu_latency_mp等用例时会有Segment报错，但不影响运行以及功能。报错信息参考：
 
@@ -1820,19 +1820,19 @@ HUCX中的传输层RC不会在软件中做重试，而是借助网卡的硬件�
 Caught signal 11 (Segmentation fault: address not mapped to object at address 0x3dbaf590)
 ```
 
-**可能原因<a name="title6537mcpsimp"></a>**
+**可能原因**
 
 根据[OpenMPI官方文档](https://www.open-mpi.org/faq/?category=tuning#fork-warning)，在MPI进程中使用fork()、system()、popen()等操作是不安全的。这是因为这些操作依赖于多种因素，包括操作系统、计算机硬件和网络堆栈。开发人员应尽量避免在MPI应用程序中调用此类非安全操作。
 
-**规避方法<a name="title6541mcpsimp"></a>**
+**规避方法**
 
 在部分网卡上，可以通过禁用DC协议来规避。
 
 **-x UCX_TLS=^dc**
 
-### 第三方驱动问题导致多节点MPI运行报错<a name="ZH-CN_TOPIC_0000002799615166"></a>
+## 第三方驱动问题导致多节点MPI运行报错
 
-**现象描述<a name="zh-cn_topic_0000002533333097_title6533mcpsimp"></a>**
+**现象描述**
 
 在部分驱动上使用MPI运行osu_alltoall等用例时会有创建QP报错。报错信息参考：
 
@@ -1840,21 +1840,21 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 [1796111446.577552] [node-191:371476:0]      ib_mlx5_dv.c:424  UCX  ERROR   mlx5dv_devx_obj_create(QP) failed on mlx5_0, syndrome 0x19c6d6: Remote I/O error
 ```
 
-**可能原因<a name="zh-cn_topic_0000002533333097_title6537mcpsimp"></a>**
+**可能原因**
 
 第三方驱动问题。
 
-**规避方法<a name="section98161913113010"></a>**
+**规避方法**
 
 可以通过增加参数来规避。
 
 **-x UCX_MAX_RNDV_RAILS=1**
 
-## 算法地图<a name="ZH-CN_TOPIC_0000002501373246"></a>
+# 算法地图
 
 本文介绍Hyper MPI支持算法的算法序号和算法内容的对应关系。
 
-**Allreduce算法地图<a name="title4839mcpsimp"></a>**
+**Allreduce算法地图**
 
 **表 1**  Allreduce算法地图
 
@@ -1874,7 +1874,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |14|Socket-aware Rabenseifner|
 
 
-**Bcast算法地图<a name="title4995mcpsimp"></a>**
+**Bcast算法地图**
 
 **表 2**  Bcast算法地图
 
@@ -1904,7 +1904,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |4|Long-modified|
 
 
-**Barrier算法地图<a name="title5163mcpsimp"></a>**
+**Barrier算法地图**
 
 **表 4**  Barrier算法地图
 
@@ -1927,7 +1927,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |1|faninfanout|
 
 
-**Alltoallv算法地图<a name="title5303mcpsimp"></a>**
+**Alltoallv算法地图**
 
 **表 6**  Alltoallv算法地图
 
@@ -1947,7 +1947,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |1|Pairwise|
 
 
-**Scatterv算法地图<a name="title5360mcpsimp"></a>**
+**Scatterv算法地图**
 
 **表 8**  Scatterv算法地图
 
@@ -1965,7 +1965,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |1|Knomial tree|
 
 
-**Allgatherv算法地图<a name="title5421mcpsimp"></a>**
+**Allgatherv算法地图**
 
 **表 10**  Allgatherv算法地图
 
@@ -1986,7 +1986,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |1|Rolling|
 
 
-**Gatherv算法地图<a name="section0214516125719"></a>**
+**Gatherv算法地图**
 
 **表 12**  Gatherv算法地图
 
@@ -1998,7 +1998,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |4|Node-aware Knomial tree|
 
 
-**Gather算法地图<a name="section189882598319"></a>**
+**Gather算法地图**
 
 **表 13**  Gather算法地图
 
@@ -2010,7 +2010,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |4|Node-aware Knomial tree|
 
 
-**Reduce_scatter_block算法地图<a name="section13321034113914"></a>**
+**Reduce_scatter_block算法地图**
 
 **表 14**  Reduce_scatter_block算法地图
 
@@ -2020,7 +2020,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |2|Ring|
 
 
-**Reduce_scatter算法地图<a name="section18833133824119"></a>**
+**Reduce_scatter算法地图**
 
 **表 15**  Reduce_scatter算法地图
 
@@ -2030,11 +2030,11 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |2|Ring|
 
 
-## 命令参数<a name="ZH-CN_TOPIC_0000002533333099"></a>
+# 命令参数
 
 本文介绍当前Hyper MPI不同版本间所有的命令参数及其生效规则。
 
-### Hyper MPI 26.1.RC1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002512187518"></a>
+## Hyper MPI 26.1.RC1及以上版本命令参数
 
 **表 1**  Hyper MPI 26.1.RC1及以上版本命令参数
 
@@ -2048,7 +2048,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |--mca coll_ucg_enable_coll| <ul><li>取值类型：string</li><li>取值范围：集合名称，多个集合名称之间用英文逗号（,）间隔，例如allreduce,bcast。</li><li>默认值：无</li></ul> |可选参数，运行Hyper MPI作业时，开启的Hyper MPI优化后的集合操作。<br>示例：**--mca coll_ucg_enable_coll barrier,bcast**|
 
 
-### Hyper MPI 25.2.1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002546011807"></a>
+## Hyper MPI 25.2.1及以上版本命令参数
 
 **表 1**  HyperMPI 25.2.1及以上版本命令参数
 
@@ -2057,7 +2057,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |--mca coll_libnbc_ineighbor_alltoall_correct_cyclic_cart<br>--mca coll_libnbc_ineighbor_alltoallv_correct_cyclic_cart<br>--mca coll_libnbc_ineighbor_alltoallw_correct_cyclic_cart| <ul><li>取值类型：bool</li><li>取值范围：true/false</li><li>默认值：false</li></ul> |是否修复openmpi多维笛卡尔循环的单维度规模为1或2的情况下ineighbor_alltoall(v\|w)的传值顺序正确。输入为true为已修复。|
 
 
-### Hyper MPI 25.1.0.SPC001及以上版本命令参数<a name="ZH-CN_TOPIC_0000002533293147"></a>
+## Hyper MPI 25.1.0.SPC001及以上版本命令参数
 
 **表 1**  HyperMPI 25.1.0.SPC001及以上版本命令参数
 
@@ -2067,7 +2067,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |--mca coll_tuned_use_dynamic_rules true<br>--mca coll_tuned_dynamic_rules_filename /path/to/file| <ul><li>取值类型：string</li><li>取值范围：算法配置文件路径<br>参考配置文件放置于:<ul><li>bisheng编译器版本：/*HPCKit安装部署目录*/HPCKit/latest/hmpi/bisheng/release/hmpi/etc</li><li>gcc编译器版本：/*HPCKit安装部署目录*/HPCKit/latest/hmpi/gcc/release/hmpi/etc</li></ul></li><li>默认值：无</li></ul> |针对mca coll tuned模块，指定算法配置文件，通过不同进程数、包大小，选择最优的集合通信算法|
 
 
-### Hyper MPI 25.1.RC1及以上版本命令参数<a name="ZH-CN_TOPIC_0000002501533100"></a>
+## Hyper MPI 25.1.RC1及以上版本命令参数
 
 本文介绍当前Hyper MPI 25.1.RC1及以上版本命令参数。
 
@@ -2084,7 +2084,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |-x UCX_LOG_LEVEL=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>fatal：错误，程序会立即终止。</li><li>error：错误信息。</li><li>warn：告警信息。</li><li>info：提示信息。</li><li>debug：调试信息。</li><li>trace：详细调试信息。</li></ul>日志级别fatal>error>warn>info>debug>trace，级别越低，打印的日志信息越详细，例如设置为warn，则会打印fatal、error和warn级别的日志信息。</li><li>默认值：warn</li></ul>        |可选参数，指定UCX日志级别。<br>示例：**-x UCX_LOG_LEVEL=warn**<br>当前release版和日志支持到debug级别，debug版本日支持到trace级别。可以通过module load命令加载debug版的HMPI。|
 
 
-### Hyper MPI 25.0.0及以上版本命令参数<a name="ZH-CN_TOPIC_0000002501373248"></a>
+## Hyper MPI 25.0.0及以上版本命令参数
 
 本文介绍当前Hyper MPI 25.0.0及以上版本命令参数。
 
@@ -2148,7 +2148,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |-x UCG_PLANC_UCX_ALLTOALLV_DEFAULT_POLICY=| <ul><li>取值类型：bool</li><li>取值范围：<ul><li>y：使用默认算法。</li><li>n：使用优化算法。</li></ul></li><li>默认值：y</li></ul>                                                                                                            |可选参数，指定Alltoallv算子使用优化算法（部分环境下可能不适用）。<br>示例：**-x** **UCG_PLANC_UCX_ALLTOALLV_DEFAULT_POLICY=y**|
 
 
-### Hyper MPI 2.4.3及以上版本命令参数<a name="ZH-CN_TOPIC_0000002533333101"></a>
+## Hyper MPI 2.4.3及以上版本命令参数
 
 本文介绍当前Hyper MPI 2.4.3及以上版本命令参数。
 
@@ -2164,7 +2164,7 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |-x UCG_PLANC_ALLTOALLV_ALGO_SELECT=| <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：开启Alltoallv小包场景下算法自动切换功能。</li><li>n：关闭Alltoallv小包场景下算法自动切换功能。</li></ul></li><li>默认值：n</li></ul>   |可选参数，开启该功能后，当不指定Alltoallv算法时，在256字节及以下的小包场景下切换为性能更好的Node-aware Plummer算法；关闭该功能后，不进行算法切换。<br>示例：**-x UCG_PLANC_ALLTOALLV_ALGO_SELECT=y**|
 
 
-### Hyper MPI 1.3.*及以上版本命令参数<a name="ZH-CN_TOPIC_0000002533293149"></a>
+## Hyper MPI 1.3.*及以上版本命令参数
 
 本文介绍当前Hyper MPI 1.3.*及以上版本命令参数。
 
@@ -2218,11 +2218,11 @@ Caught signal 11 (Segmentation fault: address not mapped to object at address 0x
 |-x UCX_REQ_TIMEOUT| <ul><li>取值类型：double单位可为s/ms/us/ns，默认单位为s</li><li>取值范围：任意大于0的实数</li><li>默认值：600s</li></ul>                                                                                                                                                                                                         |可选参数，ucp request超时检测的超时阈值，当点对点通信请求未完成时间超过该阈值时给出超时报警。<br>示例：**-x  UCX_REQ_TIMEOUT=100s**|
 
 
-### Hyper MPI 1.2.*及以下版本命令参数<a name="ZH-CN_TOPIC_0000002501533102"></a>
+## Hyper MPI 1.2.*及以下版本命令参数
 
 Hyper MPI在支持1.3.*版本命令参数的基础上兼容1.2.*及以下版本的命令参数。本文介绍Hyper MPI 1.2.*及以下版本的命令参数，1.2.*及以下版本的命令参数与1.3.*版本命令参数之间的生效规则和转换关系。
 
-**生效规则<a name="title3774mcpsimp"></a>**
+**生效规则**
 
 -   如果不对任何版本的命令参数进行手动赋值，则生效值为1.3.*版本命令参数的默认值。
 -   如果手动为Hyper MPI命令参数赋值，生效规则如[表1](#_table1656417492126)所示。
@@ -2250,12 +2250,12 @@ Hyper MPI在支持1.3.*版本命令参数的基础上兼容1.2.*及以下版本�
     -   仅为1.2.*及以下版本命令参数赋值，且值合法，则生效值为1.2.*及以下版本命令参数的值。
     -   仅为1.2.*及以下版本命令参数赋值，但值不合法，则生效值为1.3.*版本命令参数的默认值。
 
-**使用建议<a name="title3904mcpsimp"></a>**
+**使用建议**
 
 -   较Hyper MPI 1.2.*版本命令参数，Hyper MPI 1.3.*版本的命令参数可以提供更全面、更优的性能，建议使用Hyper MPI 1.3.*版本的命令参数。
 -   使用Hyper MPI命令参数指定算法时，可以参考[算法地图](#ZH-CN_TOPIC_0000002501373246)了解具体参数值的含义。
 
-**命令参数及转换关系<a name="title3911mcpsimp"></a>**
+**命令参数及转换关系**
 
 **表 2**  1.2.*及以下版本命令参数及其与1.3.*版本命令参数之间转换关系
 
@@ -2278,7 +2278,7 @@ Hyper MPI在支持1.3.*版本命令参数的基础上兼容1.2.*及以下版本�
 |-x UCX_BUILTIN_REDUCE_CONSISTENCY=| -x UCG_PLANC_UCX_REDUCE_CONSISTENCY=              | <ul><li>取值类型：string</li><li>取值范围：<ul><li>y：保证allreduce结果一致性</li><li>n：不保证allreduce结果一致性</li></ul></li><li>默认值：n</li></ul>   |可选参数，UCG中Allreduce结果是否保证一致性。<br>示例：**-x UCX_BUILTIN_REDUCE_CONSISTENCY=n**|
 
 
-## 术语&缩略语<a name="ZH-CN_TOPIC_0000002501373250"></a>
+# 术语&缩略语
 
 |**名称**|**说明**|
 |--|--|
@@ -2291,7 +2291,7 @@ Hyper MPI在支持1.3.*版本命令参数的基础上兼容1.2.*及以下版本�
 |许可证|就某一产品特定功能、容量、使用期限等方面进行授权的许可。许可可以是文件或序列号的形式，通常由加密码组成，操作权限随许可的级别而不同。|
 
 
-## 修订记录
+# 修订记录
   |版本号|发布时期|修改内容|
   |--|--|--|
   |01|2026-06-30|第一次正式发布|
