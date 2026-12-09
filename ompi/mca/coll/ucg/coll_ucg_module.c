@@ -179,7 +179,39 @@ static ucg_status_t mca_coll_ucg_oob_alltoallv(const void *sendbuf, void *recvbu
 {
     int res;
     ompi_communicator_t *comm = (ompi_communicator_t *)group;
-    res = MPI_Alltoallv(sendbuf, sendcount, sdispl, MPI_CHAR, recvbuf, recvcount, rdispl, MPI_CHAR, comm);
+    int rank = ompi_comm_rank(comm);
+    int size = ompi_comm_size(comm);
+    ompi_request_t** reqs = malloc(2*size*sizeof(ompi_reqeust_t *));
+    if (reqs == NULL) return UCG_ERR_NO_RESOURCE;
+    int whether_finished = 0;
+    int req_cnt = 0;
+    for (int i = 0; i < size; i++) {
+        if (rank == i) {
+            if (recvcount[i] > 0) memcpy(recvbuf+rdispl[i], sendbuf+sdispl[i], recvcount[i]);
+        } else {
+            if (recvcount[i] > 0) {
+                res = MCA_PML_CALL(irecv((char *)recvbuf+rdispl[i], recvcount[i], MPI_CHAR, i, MCA_COLL_BASE_TAG_ALLTOALLW, comm, &(reqs[req_cnt])));
+                req_cnt++;
+                if (res!=OMPI_SUCCESS) {
+                    free(reqs);
+                    return UCG_ERR_NO_RESOURCE;
+                }
+            }
+            if (sendcount[i] > 0) {
+                res = MCA_PML_CALL(isend((char *)sendbuf+sdispl[i], sendcount[i], MPI_CHAR, i, MCA_COLL_BASE_TAG_ALLTOALLW, MCA_PML_BASE_SEND_STANDARD, comm, &(reqs[req_cnt])));
+                req_cnt++;
+                if (res!=OMPI_SUCCESS) {
+                    free(reqs);
+                    return UCG_ERR_NO_RESOURCE;
+                }
+            }
+        }
+    }
+    while (1) {
+        ompi_request_default_test_all(req_cnt, reqs, &whether_finished, MPI_STATUS_IGNORE);
+        if (whether_finished) break;
+    }
+    free(reqs);
     return (res == OMPI_SUCCESS) ? UCG_OK : UCG_ERR_NO_RESOURCE;
 }
 
