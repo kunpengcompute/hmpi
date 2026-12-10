@@ -19,6 +19,7 @@
 #include "opal/util/argv.h"
 #include "ompi/mca/topo/base/base.h"
 #include "ompi/mca/coll/base/coll_base_topo.h"
+#include "ompi/request/request_default.h"
 
 /* Ensure coll ucg can be dlopened if global var "ompi_pml_ucx" is not existed*/
 mca_pml_ucx_module_t ompi_pml_ucx __attribute__((weak));
@@ -177,10 +178,68 @@ static ucg_status_t mca_coll_ucg_resolved_func(void *group, int *indegree, int *
 static ucg_status_t mca_coll_ucg_oob_alltoallv(const void *sendbuf, void *recvbuf, int *sendcount, int *recvcount,
                                                int *sdispl, int *rdispl, void *group)
 {
-    int res;
+    int res = OMPI_SUCCESS;
     ompi_communicator_t *comm = (ompi_communicator_t *)group;
-    res = MPI_Alltoallv(sendbuf, sendcount, sdispl, MPI_CHAR, recvbuf, recvcount, rdispl, MPI_CHAR, comm);
-    return (res == OMPI_SUCCESS) ? UCG_OK : UCG_ERR_NO_RESOURCE;
+    int rank = ompi_comm_rank(comm);
+    int size = ompi_comm_size(comm);
+    ompi_request_t **reqs = malloc(2 * size * sizeof(ompi_request_t *));
+    if (reqs == NULL) {
+        OPAL_OUTPUT((ompi_coll_ucg_framework.framework_output, "%s:%4d\tError occurred %d, rank %2d", __FILE__,
+                     __LINE__, OMPI_ERR_OUT_OF_RESOURCE, rank));
+        return UCG_ERR_NO_RESOURCE;
+    }
+    int whether_finished = 0;
+    int req_cnt = 0;
+    for (int i = 0; i < size; i++) {
+        if (rank == i) {
+            if (recvcount[i] > 0)
+                memcpy(recvbuf + rdispl[i], sendbuf + sdispl[i], sendcount[i]);
+        } else {
+            if (recvcount[i] > 0) {
+                res = MCA_PML_CALL(irecv((char *)recvbuf + rdispl[i], recvcount[i], MPI_CHAR, i,
+                                         MCA_COLL_BASE_TAG_ALLTOALLV, comm, &(reqs[req_cnt])));
+                if (res != OMPI_SUCCESS) {
+                    goto err_clean;
+                }
+                req_cnt++;
+            }
+            if (sendcount[i] > 0) {
+                res = MCA_PML_CALL(isend((char *)sendbuf + sdispl[i], sendcount[i], MPI_CHAR, i,
+                                         MCA_COLL_BASE_TAG_ALLTOALLV, MCA_PML_BASE_SEND_STANDARD, comm,
+                                         &(reqs[req_cnt])));
+                if (res != OMPI_SUCCESS) {
+                    goto err_clean;
+                }
+                req_cnt++;
+            }
+        }
+    }
+    while (1) {
+        res = ompi_request_default_test_all(req_cnt, reqs, &whether_finished, MPI_STATUS_IGNORE);
+        if (whether_finished)
+            break;
+        if (res != OMPI_SUCCESS) {
+            goto err_clean;
+        }
+    }
+    free(reqs);
+    return UCG_OK;
+
+err_clean:
+    OPAL_OUTPUT((ompi_coll_ucg_framework.framework_output, "%s:%4d\tError occurred %d, rank %2d", __FILE__, __LINE__,
+                 res, rank));
+    for (int k = 0; k < req_cnt; k++) {
+        if (reqs[k] == MPI_REQUEST_NULL)
+            continue;
+        (void)ompi_request_cancel(reqs[k]);
+        while (1) {
+            res = ompi_request_default_test(&reqs[k], &whether_finished, MPI_STATUS_IGNORE);
+            if (res != OMPI_SUCCESS || whether_finished)
+                break;
+        }
+    }
+    free(reqs);
+    return UCG_ERR_NO_RESOURCE;
 }
 
 static ucg_status_t mca_coll_ucg_oob_allgather(const void *sendbuf, void *recvbuf, int count, void *group)
@@ -429,7 +488,8 @@ int mca_coll_ucg_init_once()
     }
 
     char *disable_list = "gather,igather,gatherv,igatherv,scatter,iscatter";
-    char *enable_list = "gather,igather,gatherv,igatherv,scatter,iscatter,scatterv,iscatterv,iallgatherv";
+    char *enable_list =
+        "gather,igather,gatherv,igatherv,scatter,iscatter,scatterv,iscatterv,iallgatherv,neighbor_alltoallw_init";
     unsigned long long cpu_id;
     __asm__ volatile("mrs %0, MIDR_EL1" : "=r"(cpu_id));
     unsigned long long vendor = (cpu_id >> 0x18) & 0xFF;
@@ -655,56 +715,84 @@ static int mca_coll_ucg_module_enable(mca_coll_base_module_t *module, ompi_commu
 
 static ucg_collective_type_t mca_coll_ucg_str_to_op(const char *api)
 {
-    if (0 == strcmp(api, "allgather"))
+    if (0 == strcmp(api, "allgatherv"))
         return UCG_COLLECTIVE_OP_ALLGATHERV;
-    if (0 == strcmp(api, "iallgather"))
+    if (0 == strcmp(api, "iallgatherv"))
         return UCG_COLLECTIVE_OP_IALLGATHERV;
+    if (0 == strcmp(api, "allgatherv_init"))
+        return UCG_COLLECTIVE_OP_ALLGATHERV_INIT;
     if (0 == strcmp(api, "allreduce"))
         return UCG_COLLECTIVE_OP_ALLREDUCE;
     if (0 == strcmp(api, "iallreduce"))
         return UCG_COLLECTIVE_OP_IALLREDUCE;
+    if (0 == strcmp(api, "allreduce_init"))
+        return UCG_COLLECTIVE_OP_ALLREDUCE_INIT;
     if (0 == strcmp(api, "alltoallv"))
         return UCG_COLLECTIVE_OP_ALLTOALLV;
     if (0 == strcmp(api, "ialltoallv"))
         return UCG_COLLECTIVE_OP_IALLTOALLV;
+    if (0 == strcmp(api, "alltoallv_init"))
+        return UCG_COLLECTIVE_OP_ALLTOALLV_INIT;
     if (0 == strcmp(api, "barrier"))
         return UCG_COLLECTIVE_OP_BARRIER;
     if (0 == strcmp(api, "ibarrier"))
         return UCG_COLLECTIVE_OP_IBARRIER;
+    if (0 == strcmp(api, "barrier_init"))
+        return UCG_COLLECTIVE_OP_BARRIER_INIT;
     if (0 == strcmp(api, "bcast"))
         return UCG_COLLECTIVE_OP_BCAST;
     if (0 == strcmp(api, "ibcast"))
         return UCG_COLLECTIVE_OP_IBCAST;
+    if (0 == strcmp(api, "bcast_init"))
+        return UCG_COLLECTIVE_OP_BCAST_INIT;
     if (0 == strcmp(api, "gather"))
         return UCG_COLLECTIVE_OP_GATHER;
     if (0 == strcmp(api, "igather"))
         return UCG_COLLECTIVE_OP_IGATHER;
+    if (0 == strcmp(api, "gather_init"))
+        return UCG_COLLECTIVE_OP_GATHER_INIT;
     if (0 == strcmp(api, "gatherv"))
         return UCG_COLLECTIVE_OP_GATHERV;
     if (0 == strcmp(api, "igatherv"))
         return UCG_COLLECTIVE_OP_IGATHERV;
+    if (0 == strcmp(api, "gatherv_init"))
+        return UCG_COLLECTIVE_OP_GATHERV_INIT;
     if (0 == strcmp(api, "reduce_scatter_block"))
         return UCG_COLLECTIVE_OP_REDUCE_SCATTER_BLOCK;
     if (0 == strcmp(api, "ireduce_scatter_block"))
         return UCG_COLLECTIVE_OP_IREDUCE_SCATTER_BLOCK;
+    if (0 == strcmp(api, "reduce_scatter_block_init"))
+        return UCG_COLLECTIVE_OP_REDUCE_SCATTER_BLOCK_INIT;
     if (0 == strcmp(api, "reduce_scatter"))
         return UCG_COLLECTIVE_OP_REDUCE_SCATTER;
     if (0 == strcmp(api, "ireduce_scatter"))
         return UCG_COLLECTIVE_OP_IREDUCE_SCATTER;
+    if (0 == strcmp(api, "reduce_scatter_init"))
+        return UCG_COLLECTIVE_OP_REDUCE_SCATTER_INIT;
     if (0 == strcmp(api, "scatter"))
         return UCG_COLLECTIVE_OP_SCATTER;
     if (0 == strcmp(api, "iscatter"))
         return UCG_COLLECTIVE_OP_ISCATTER;
+    if (0 == strcmp(api, "scatter_init"))
+        return UCG_COLLECTIVE_OP_SCATTER_INIT;
     if (0 == strcmp(api, "scatterv"))
         return UCG_COLLECTIVE_OP_SCATTERV;
     if (0 == strcmp(api, "iscatterv"))
         return UCG_COLLECTIVE_OP_ISCATTERV;
+    if (0 == strcmp(api, "scatterv_init"))
+        return UCG_COLLECTIVE_OP_SCATTERV_INIT;
+    if (0 == strcmp(api, "neighbor_alltoallw_init"))
+        return UCG_COLLECTIVE_OP_NEIGHBOR_ALLTOALLW_INIT;
     return UCG_COLLECTIVE_OP_SIZE;
 }
 
 static bool mca_coll_ucg_is_api_enable(const char *api)
 {
     ucg_collective_type_t op = mca_coll_ucg_str_to_op(api);
+    if (op == UCG_COLLECTIVE_OP_SIZE) {
+        UCG_WARN("no matched api %s", api);
+        return false;
+    }
 
     char **whitelist = mca_coll_ucg_component.whitelist;
     char **blacklist = mca_coll_ucg_component.blacklist;
