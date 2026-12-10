@@ -417,4 +417,5 @@ stages:
               export PATH=${HUCX_DIR}/bin:${XUCG_DIR}/bin:${HMPI_DIR}/bin:$PATH
 
               cd ${WORKSPACE}/osu-benchmark
-              sh run/run_osu.sh ${WORKSPACE}/hmpi
+              sh run/run_osu.sh ${WORKSPACE}
+
