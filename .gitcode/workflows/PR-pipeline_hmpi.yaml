@@ -1,0 +1,420 @@
+name: PR-pipeline_hmpi
+
+concurrency:
+  max: 5
+  enable: true
+  preemption:
+    enable: true
+    events:
+    - mr_id
+  exceed-action: IGNORE
+
+on:
+  pr_comment:
+    types: [created]
+    keyword: '^compile$'
+  pull_request_comment:
+    types: [ created ]
+    branches: [ '*' ]
+    comments: [ '^compile$' ]
+env:
+  pr_id: ${{ atomgit.event.pull_request.number }}
+  owner_name: kunpengcompute
+
+stages:
+  stage1:
+    name: Build
+    select: selected_by_default
+    jobs:
+      CodeCheck_pre_commit:
+        name: CodeCheck_pre_commit
+        runs-on: [ self-hosted, arm, cpu=8 ]
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.1_python_3.13.4
+        steps:
+          - name: checkout
+            uses: checkout
+            with:
+              ref: refs/merge-requests/${{ env.pr_id }}/merge
+          - name: gitleaks install
+            run: |
+              wget -q --no-host-directories -c --no-check-certificate https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta-codecheck/gitleaks
+              chmod +x gitleaks
+              python3 --version
+              ln -sf /usr/local/bin/python3 /usr/local/bin/python
+              python --version
+          - name: pre-commit
+            uses: openlibing-pre-commit-action
+
+      Detect_file_changes:
+        name: Detect_file_changes
+        runs-on: [ self-hosted, arm, cpu=2 ]
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+        outputs:
+          need_build: ${{ steps.set-skip.outputs.need_build }}
+        steps:
+          - name: checkout
+            uses: checkout
+            with:
+              ref: refs/merge-requests/${{ env.pr_id }}/merge
+              fetch-depth: 0
+          - name: Only_doc_commit
+            id: filter
+            uses: paths-changes-filter
+            with:
+              event-name: 'pull_request'
+              base: ${{ atomgit.event.pull_request.base.ref }}
+              repo: ${{ atomgit.repository }}
+              number: ${{ env.pr_id }}
+              token: ${{ secrets.GIT_TOKEN }}
+              list-files: json
+              predicate-quantifier: every
+              filters: |
+                changed:
+                  - '**'
+                non-doc:
+                  - '!**/*.md'
+                  - '!**/*.rst'
+                  - '!**/*.log'
+                  - '!**/*.png'
+                  - '!**/*.jpg'
+                  - '!**/*.doc'
+                  - '!**/*.eddx'
+                  - '!**/*.svg'
+          - name: set build skip flag
+            id: set-skip
+            run: |
+              echo "changed: ${{ steps.filter.outputs.changed_files }}"
+              echo "non-doc: ${{ steps.filter.outputs.non-doc }}"
+              if [ "${{ steps.filter.outputs.non-doc }}" = "true" ]; then
+                echo "need_build=yes" >> "$ATOMGIT_OUTPUT"
+              else
+                echo "need_build=no" >> "$ATOMGIT_OUTPUT"
+              fi
+
+      sca-pr:
+        name: sca-pr
+        permissions:
+          repository: read
+          id-token: write
+        runs-on: [ self-hosted, arm, cpu=2 ]
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+          options: --user root
+        steps:
+          - name: checkout
+            uses: checkout
+          - name: Run SCA PR scan
+            uses: openlibing/sca-action/sca-pr-action@v1.0.0
+            with:
+              project-name: HPCKit
+      malicious-scan:
+        name: antipoison
+        permissions:
+          repository: read
+          id-token: write
+        runs-on: [ self-hosted, arm, cpu=2 ]
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+          options: --user root
+        steps:
+          - name: checkout
+            uses: checkout
+          - name: Run malicious code scan
+            uses: openlibing/malicious-code-scan-action/malicious-code-pr-scan-action@v1.0.0
+            with:
+              project-name: HPCKit
+              # rule、debug、platform-domain 等为可选项
+      associate_pr_comment:
+        name: associate_pr_comment
+        select: selected_by_default
+        permissions:
+          repository: read
+          pr: write
+        runs-on: [ self-hosted, arm, cpu=2 ]
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+        steps:
+          - name: associate-pr-comment
+            uses: associate-pr-comment
+          - name: pre_pipeline
+            id: pre_pipeline
+            uses: cann/.gitcode/actions/pre-pipeline@689551d6b29a77d8c2a005b8f1b3883db24820ef
+            with:
+              owner: ${{ env.owner_name }}
+              repo: ${{ atomgit.event.repository.name }}
+              pr_number: ${{ atomgit.event.pull_request.number }}
+              token: ${{ atomgit.token }}
+              apply_label: 'true'
+              run_url: https://gitcode.com/${{ env.owner_name }}/${{ atomgit.event.repository.name }}/actions/runs/${{ atomgit.workflow_run_id }}
+
+      Build_gcc:
+        needs: Detect_file_changes
+        if: ${{ jobs.Detect_file_changes.outputs.need_build == 'yes' }}
+        name: Build_gcc
+        runs-on: [ self-hosted, arm, cpu=16 ]
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+        steps:
+          - name: checkout_hmpi
+            uses: checkout
+            with:
+              repository: ${{atomgit.repositoryurl}}
+              ref: refs/merge-requests/${{ env.pr_id }}/merge
+              path: hmpi
+          - name: checkout_hucx
+            uses: checkout
+            with:
+              repository: https://gitcode.com/kunpengcompute/hucx.git
+              ref: refs/heads/main
+              path: hucx
+          - name: checkout_xucg
+            uses: checkout
+            with:
+              repository: https://gitcode.com/kunpengcompute/xucg.git
+              ref: refs/heads/main
+              path: xucg
+          - name: Build_hmpi
+            run: |
+              set -ex
+              export LC_ALL=C
+              export LANG=C
+
+              # rm -rf /usr1/code/osu-benchmark
+              # mkdir -p /usr1/code/osu-benchmark
+              # cp -rf ${ATOMGIT_WORKSPACE}/osu-benchmark /usr1/code/
+              # find /usr1/code/osu-benchmark
+              cat /etc/profile.d/modules.sh
+              source /etc/profile.d/modules.sh || true
+              # yum install -y libibverbs libibverbs-devel cmake flex
+              module use /usr1/HPCKit/latest/modulefiles   #添加HPCkit到MODULEPATH环境变量
+              module avail                                            #查看HPCKit各组件名称
+              module load gcc/compiler12.3.1/gccmodule
+
+              export WORKSPACE=${ATOMGIT_WORKSPACE}/
+              echo "WORKSPACE:${WORKSPACE}"
+
+              mkdir -p ${WORKSPACE}/install
+              # 编译hucx
+              cd ${WORKSPACE}/hucx
+              ./autogen.sh
+              ./contrib/configure-opt --prefix=${WORKSPACE}/install/hucx --enable-mt --disable-numa --with-pic --enable-inc --without-java CC=gcc CXX=g++ FC=gfortran
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/hucx
+              # 添加hucx到环境变量
+              HUCX_DIR=${WORKSPACE}/install/hucx
+              export LD_LIBRARY_PATH=${HUCX_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${HUCX_DIR}/bin:$PATH
+              export C_INCLUDE_PATH=${HUCX_DIR}/include:$C_INCLUDE_PATH
+              export CXX_INCLUDE_PATH=${HUCX_DIR}/include:$CXX_INCLUDE_PATH
+
+              # 编译xucg
+              cd ${WORKSPACE}/xucg
+              mkdir -p ${WORKSPACE}/xucg/build && cd ${WORKSPACE}/xucg/build
+              cmake .. -DCMAKE_INSTALL_PREFIX=${WORKSPACE}/install/xucg -DCMAKE_BUILD_TYPE=Release -DUCG_BUILD_TESTS=OFF -DUCG_ENABLE_MT=ON -DUCG_BUILD_WITH_UCX=${HUCX_DIR} -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_Fortran_COMPILER=gfortran
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/xucg
+              #添加xucg到环境变量
+              XUCG_DIR=${WORKSPACE}/install/xucg
+              export LD_LIBRARY_PATH=${XUCG_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${XUCG_DIR}/bin:$PATH
+              export C_INCLUDE_PATH=${XUCG_DIR}/include:$C_INCLUDE_PATH
+              export CXX_INCLUDE_PATH=${XUCG_DIR}/include:$CXX_INCLUDE_PATH
+
+              # 编译hmpi
+              cd ${WORKSPACE}/hmpi
+              ./autogen.pl
+              ./configure --prefix=${WORKSPACE}/install/hmpi --with-platform=contrib/platform/mellanox/optimized --enable-mpi1-compatibility --with-ucx=${HUCX_DIR} --with-ucg=${XUCG_DIR} --with-pic CC=gcc CXX=g++ FC=gfortran
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/hmpi
+              # 添加所有的环境变量到环境中，可单独写入加载文件
+              HUCX_DIR=${WORKSPACE}/install/hucx
+              XUCG_DIR=${WORKSPACE}/install/xucg
+              HMPI_DIR=${WORKSPACE}/install/hmpi
+              export OPAL_PREFIX=${HMPI_DIR}
+              export LD_LIBRARY_PATH=${HUCX_DIR}/lib:${XUCG_DIR}/lib:${HMPI_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${HUCX_DIR}/bin:${XUCG_DIR}/bin:${HMPI_DIR}/bin:$PATH
+
+      Build_bisheng:
+        needs: Detect_file_changes
+        if: ${{ jobs.Detect_file_changes.outputs.need_build == 'yes' }}
+        name: Build_bisheng
+        runs-on: [ self-hosted, arm, cpu=16 ]
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+        steps:
+          - name: checkout_hmpi
+            uses: checkout
+            with:
+              repository: ${{atomgit.repositoryurl}}
+              ref: refs/merge-requests/${{ env.pr_id }}/merge
+              path: hmpi
+          - name: checkout_hucx
+            uses: checkout
+            with:
+              repository: https://gitcode.com/kunpengcompute/hucx.git
+              ref: refs/heads/main
+              path: hucx
+          - name: checkout_xucg
+            uses: checkout
+            with:
+              repository: https://gitcode.com/kunpengcompute/xucg.git
+              ref: refs/heads/main
+              path: xucg
+          - name: Build_hmpi
+            run: |
+              set -ex
+              export LC_ALL=C
+              export LANG=C
+
+              # rm -rf /usr1/code/osu-benchmark
+              # mkdir -p /usr1/code/
+              # cp -rf ${ATOMGIT_WORKSPACE}/osu-benchmark /usr1/code/
+              # find /usr1/code/osu-benchmark
+              cat /etc/profile.d/modules.sh
+              source /etc/profile.d/modules.sh || true
+              # yum install -y libibverbs libibverbs-devel cmake flex
+              module use /usr1/HPCKit/latest/modulefiles   #添加HPCkit到MODULEPATH环境变量
+              module avail                                            #查看HPCKit各组件名称
+              module load bisheng/compiler5.1.0.2/bishengmodule
+
+              export WORKSPACE=${ATOMGIT_WORKSPACE}/
+              echo ${WORKSPACE}
+              mkdir -p ${WORKSPACE}/install
+
+              # 编译hucx
+              cd ${WORKSPACE}/hucx
+              ./autogen.sh
+              ./contrib/configure-opt --prefix=${WORKSPACE}/install/hucx --enable-mt --disable-numa --with-pic --enable-inc --without-java CC=clang CXX=clang++ FC=flang
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/hucx
+              # 添加hucx到环境变量
+              HUCX_DIR=${WORKSPACE}/install/hucx
+              export LD_LIBRARY_PATH=${HUCX_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${HUCX_DIR}/bin:$PATH
+              export C_INCLUDE_PATH=${HUCX_DIR}/include:$C_INCLUDE_PATH
+              export CXX_INCLUDE_PATH=${HUCX_DIR}/include:$CXX_INCLUDE_PATH
+
+              # 编译xucg
+              cd ${WORKSPACE}/xucg
+              mkdir -p ${WORKSPACE}/xucg/build && cd ${WORKSPACE}/xucg/build
+              cmake .. -DCMAKE_INSTALL_PREFIX=${WORKSPACE}/install/xucg -DCMAKE_BUILD_TYPE=Release -DUCG_BUILD_TESTS=OFF -DUCG_ENABLE_MT=ON -DUCG_BUILD_WITH_UCX=${HUCX_DIR} -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_Fortran_COMPILER=flang
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/xucg
+              #添加xucg到环境变量
+              XUCG_DIR=${WORKSPACE}/install/xucg
+              export LD_LIBRARY_PATH=${XUCG_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${XUCG_DIR}/bin:$PATH
+              export C_INCLUDE_PATH=${XUCG_DIR}/include:$C_INCLUDE_PATH
+              export CXX_INCLUDE_PATH=${XUCG_DIR}/include:$CXX_INCLUDE_PATH
+
+              # 编译hmpi
+              cd ${WORKSPACE}/hmpi
+              ./autogen.pl
+              ./configure --prefix=${WORKSPACE}/install/hmpi --with-platform=contrib/platform/mellanox/optimized --enable-mpi1-compatibility --with-ucx=${HUCX_DIR} --with-ucg=${XUCG_DIR} --with-pic CC=clang CXX=clang++ FC=flang
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/hmpi
+              # 添加所有的环境变量到环境中，可单独写入加载文件
+              HUCX_DIR=${WORKSPACE}/install/hucx
+              XUCG_DIR=${WORKSPACE}/install/xucg
+              HMPI_DIR=${WORKSPACE}/install/hmpi
+              export OPAL_PREFIX=${HMPI_DIR}
+              export LD_LIBRARY_PATH=${HUCX_DIR}/lib:${XUCG_DIR}/lib:${HMPI_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${HUCX_DIR}/bin:${XUCG_DIR}/bin:${HMPI_DIR}/bin:$PATH
+
+      UT_hmpi_gcc:
+        needs: Detect_file_changes
+        if: ${{ jobs.Detect_file_changes.outputs.need_build == 'yes' }}
+        name: UT_hmpi_gcc
+        runs-on: [ self-hosted, arm, cpu=16 ]
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+        steps:
+          - name: checkout_hmpi
+            uses: checkout
+            with:
+              repository: ${{atomgit.repositoryurl}}
+              ref: refs/merge-requests/${{ env.pr_id }}/merge
+              path: hmpi
+          - name: checkout_hucx
+            uses: checkout
+            with:
+              repository: https://gitcode.com/kunpengcompute/hucx.git
+              ref: refs/heads/main
+              path: hucx
+          - name: checkout_xucg
+            uses: checkout
+            with:
+              repository: https://gitcode.com/kunpengcompute/xucg.git
+              ref: refs/heads/main
+              path: xucg
+          - name: checkout_osu_benchmark
+            uses: checkout
+            with:
+              repository: https://gitcode.com/kunpengcompute/osu-benchmark.git
+              ref: refs/heads/v7.5.1
+              path: osu-benchmark
+              token: ${{ secrets.KUNPENG_CI_BOT_ACCESS }}
+          - name: UT_hmpi
+            run: |
+              set -ex
+              lscpu
+              export LC_ALL=C
+              export LANG=C
+
+              cat /etc/profile.d/modules.sh
+              source /etc/profile.d/modules.sh || true
+              yum install -y libibverbs libibverbs-devel
+
+              module use /usr1/HPCKit/latest/modulefiles   #添加HPCkit到MODULEPATH环境变量
+              module avail                                            #查看HPCKit各组件名称
+
+              module load gcc/compiler12.3.1/gccmodule
+
+              export WORKSPACE=${ATOMGIT_WORKSPACE}/
+              echo ${WORKSPACE}
+              mkdir -p ${WORKSPACE}/install
+
+              # 编译hucx
+              cd ${WORKSPACE}/hucx
+              ./autogen.sh
+              ./contrib/configure-opt --prefix=${WORKSPACE}/install/hucx --enable-mt --disable-numa --with-pic --enable-inc --without-java CC=gcc CXX=g++ FC=gfortran
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/hucx
+              # 添加hucx到环境变量
+              HUCX_DIR=${WORKSPACE}/install/hucx
+              export LD_LIBRARY_PATH=${HUCX_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${HUCX_DIR}/bin:$PATH
+              export C_INCLUDE_PATH=${HUCX_DIR}/include:$C_INCLUDE_PATH
+              export CXX_INCLUDE_PATH=${HUCX_DIR}/include:$CXX_INCLUDE_PATH
+
+              # 编译xucg
+              cd ${WORKSPACE}/xucg
+              mkdir -p ${WORKSPACE}/xucg/build && cd ${WORKSPACE}/xucg/build
+              cmake .. -DCMAKE_INSTALL_PREFIX=${WORKSPACE}/install/xucg -DCMAKE_BUILD_TYPE=Release -DUCG_BUILD_TESTS=OFF -DUCG_ENABLE_MT=ON -DUCG_BUILD_WITH_UCX=${HUCX_DIR} -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_Fortran_COMPILER=gfortran
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/xucg
+              #添加xucg到环境变量
+              XUCG_DIR=${WORKSPACE}/install/xucg
+              export LD_LIBRARY_PATH=${XUCG_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${XUCG_DIR}/bin:$PATH
+              export C_INCLUDE_PATH=${XUCG_DIR}/include:$C_INCLUDE_PATH
+              export CXX_INCLUDE_PATH=${XUCG_DIR}/include:$CXX_INCLUDE_PATH
+
+              # 编译hmpi
+              cd ${WORKSPACE}/hmpi
+              ./autogen.pl
+              ./configure --prefix=${WORKSPACE}/install/hmpi --with-platform=contrib/platform/mellanox/optimized --enable-mpi1-compatibility --with-ucx=${HUCX_DIR} --with-ucg=${XUCG_DIR} --with-pic CC=gcc CXX=g++ FC=gfortran
+              make -j$(nproc) && make -j$(nproc) install
+              find ${WORKSPACE}/install/hmpi
+              # 添加所有的环境变量到环境中，可单独写入加载文件
+              HUCX_DIR=${WORKSPACE}/install/hucx
+              XUCG_DIR=${WORKSPACE}/install/xucg
+              HMPI_DIR=${WORKSPACE}/install/hmpi
+              export OPAL_PREFIX=${HMPI_DIR}
+              export LD_LIBRARY_PATH=${HUCX_DIR}/lib:${XUCG_DIR}/lib:${HMPI_DIR}/lib:$LD_LIBRARY_PATH
+              export PATH=${HUCX_DIR}/bin:${XUCG_DIR}/bin:${HMPI_DIR}/bin:$PATH
+
+              cd ${WORKSPACE}/osu-benchmark
+              sh run/run_osu.sh ${WORKSPACE}/hmpi
