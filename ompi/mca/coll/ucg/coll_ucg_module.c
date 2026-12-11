@@ -184,8 +184,6 @@ static ucg_status_t mca_coll_ucg_oob_alltoallv(const void *sendbuf, void *recvbu
     int size = ompi_comm_size(comm);
     ompi_request_t **reqs = malloc(2 * size * sizeof(ompi_request_t *));
     if (reqs == NULL) {
-        OPAL_OUTPUT((ompi_coll_ucg_framework.framework_output, "%s:%4d\tError occurred %d, rank %2d", __FILE__,
-                     __LINE__, OMPI_ERR_OUT_OF_RESOURCE, rank));
         return UCG_ERR_NO_RESOURCE;
     }
     int whether_finished = 0;
@@ -226,8 +224,6 @@ static ucg_status_t mca_coll_ucg_oob_alltoallv(const void *sendbuf, void *recvbu
     return UCG_OK;
 
 err_clean:
-    OPAL_OUTPUT((ompi_coll_ucg_framework.framework_output, "%s:%4d\tError occurred %d, rank %2d", __FILE__, __LINE__,
-                 res, rank));
     for (int k = 0; k < req_cnt; k++) {
         if (reqs[k] == MPI_REQUEST_NULL)
             continue;
