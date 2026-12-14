@@ -138,7 +138,7 @@ static void get_alloc(char *alloc_path, opal_list_t *nodes)
         node->state = ORTE_NODE_STATE_UP;
         node->slots_inuse = 0;
         node->slots_max = 0;
-        node->slots = slots;
+        node->slots = num_kernels;
         opal_list_append(nodes, &node->super);
     }
     free(line);

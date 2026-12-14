@@ -183,7 +183,8 @@ static int orte_rmaps_rf_map(orte_job_t *jdata)
             goto error;
         }
     } else if ((NULL != getenv("CCS_COSCHED_MPI_AFFINITY_FILE")) &&
-        (0 != strlen(getenv("CCS_COSCHED_MPI_AFFINITY_FILE")))) {
+        (0 != strlen(getenv("CCS_COSCHED_MPI_AFFINITY_FILE"))) &&
+        DONAU_DRUN == orte_donau_launch_type) {
         char *donau_affinity_path = getenv("CCS_COSCHED_MPI_AFFINITY_FILE");
         if (ORTE_SUCCESS != (rc = orte_rmaps_donau_affinity_file_parse(donau_affinity_path))) {
             ORTE_ERROR_LOG(rc);
@@ -421,11 +422,11 @@ static int orte_rmaps_donau_affinity_file_parse(const char *affinityfile)
     ssize_t read;
     while ((read = getline(&line, &len, fp)) != -1) {
         int rank_ID = -1;
-        char hostname[DONAU_MAX_NODENAME_LENGTH] = {0};
-        char physical_index[DONAU_MAX_NODENAME_LENGTH] = {0};
-        char logical_index[DONAU_MAX_NODENAME_LENGTH] = {0};
-        if (sscanf(line, "%d %" STR(DONAU_MAX_NODENAME_LENGTH_MINUS_1) "s %" STR(DONAU_MAX_NODENAME_LENGTH_MINUS_1) "s %"
-            STR(DONAU_MAX_NODENAME_LENGTH_MINUS_1) "s", &rank_ID, hostname, physical_index, logical_index) != 4) {
+        char hostname[DONAU_MAX_NODENAME_LENGTH + 1] = {0};
+        char physical_index[DONAU_MAX_SLOTLIST_LENGTH + 1] = {0};
+        char logical_index[DONAU_MAX_SLOTLIST_LENGTH + 1] = {0};
+        if (sscanf(line, "%d %" STR(DONAU_MAX_NODENAME_LENGTH) "s %" STR(DONAU_MAX_SLOTLIST_LENGTH) "s %"
+            STR(DONAU_MAX_SLOTLIST_LENGTH) "s", &rank_ID, hostname, physical_index, logical_index) != 4) {
             opal_output_verbose(10, orte_rmaps_base_framework.framework_output,
                                 "rmaps/rank_file: Get the wrong num of params in CCS_COSCHED_MPI_AFFINITY_FILE");
             break;

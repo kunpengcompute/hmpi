@@ -149,8 +149,10 @@ ORTE_DECLSPEC extern int orte_clean_output;
 
 /* define the default length of nodename and nodelist about donau */
 #define DONAU_MAX_NODENAME_LENGTH 63
-#define DONAU_MAX_NODENAME_LENGTH_MINUS_1 (DONAU_MAX_NODENAME_LENGTH - 1)
 #define DONAU_MAX_NODELIST_LENGTH 36000
+
+/* define the default length of slotlist about donau*/
+#define DONAU_MAX_SLOTLIST_LENGTH 1024
 
 /**
  * Define a macro for updating the orte_exit_status

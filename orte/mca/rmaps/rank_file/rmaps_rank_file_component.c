@@ -110,7 +110,8 @@ static int orte_rmaps_rank_file_open(void)
     /* ensure we flag mapping by user */
     char *donau_affinity_file = getenv("CCS_COSCHED_MPI_AFFINITY_FILE");
     if ((NULL != opal_hwloc_base_cpu_list && !OPAL_BIND_ORDERED_REQUESTED(opal_hwloc_binding_policy)) ||
-        NULL != orte_rankfile || (NULL != donau_affinity_file && 0 != strlen(donau_affinity_file))) {
+        NULL != orte_rankfile ||
+        (NULL != donau_affinity_file && 0 != strlen(donau_affinity_file) && DONAU_DRUN == orte_donau_launch_type)) {
         if (ORTE_MAPPING_GIVEN & ORTE_GET_MAPPING_DIRECTIVE(orte_rmaps_base.mapping)) {
             /* if a non-default mapping is already specified, then we
              * have an error
@@ -156,7 +157,7 @@ static int orte_rmaps_rank_file_close(void)
 static void rf_map_construct(orte_rmaps_rank_file_map_t *ptr)
 {
     ptr->node_name = NULL;
-    memset(ptr->slot_list, (char)0x00, 64);
+    memset(ptr->slot_list, (char)0x00, DONAU_MAX_SLOTLIST_LENGTH + 1);
 }
 static void rf_map_destruct(orte_rmaps_rank_file_map_t *ptr)
 {
