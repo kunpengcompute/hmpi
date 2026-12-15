@@ -54,7 +54,7 @@ typedef struct cpu_socket_t cpu_socket_t;
 struct orte_rmaps_rank_file_map_t {
     opal_object_t super;
     char* node_name;
-    char slot_list[64];
+    char slot_list[DONAU_MAX_SLOTLIST_LENGTH + 1];
 };
 typedef struct orte_rmaps_rank_file_map_t orte_rmaps_rank_file_map_t;
 
