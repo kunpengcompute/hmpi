@@ -13,10 +13,14 @@ on:
   pr_comment:
     types: [created]
     keyword: '^compile$'
-  pull_request_comment:
+  pull_request_comment: #MR的评论事件
     types: [ created ]
     branches: [ '*' ]
     comments: [ '^compile$' ]
+  pull_request_target: #MR的合并、打开和重开、更新事件都会触发默认分支的配置文件
+  # pull_request: #MR的合并、打开和重开、更新事件都会触发
+    types: [ "open", "reopen", "update" ]
+    branches: [ "*" ] #作用于分支上
 env:
   pr_id: ${{ atomgit.event.pull_request.number }}
   owner_name: kunpengcompute
@@ -126,28 +130,20 @@ stages:
             with:
               project-name: HPCKit
               # rule、debug、platform-domain 等为可选项
-      associate_pr_comment:
-        name: associate_pr_comment
-        select: selected_by_default
-        permissions:
-          repository: read
-          pr: write
+      label-running: #给pr打标签
+        name: pr-label-running
         runs-on: [ self-hosted, arm, cpu=2 ]
         container:
           image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+        permissions: # job 级最小授权，完整列出该 job 需要的域
+          repository: read
+          pr: write # 平台令牌需具备 PR 标签写权限
         steps:
-          - name: associate-pr-comment
-            uses: associate-pr-comment
-          - name: pre_pipeline
-            id: pre_pipeline
-            uses: cann/.gitcode/actions/pre-pipeline@689551d6b29a77d8c2a005b8f1b3883db24820ef
+          - name: Add running label
+            uses: openlibing/pr-label-action@v1.1.0
             with:
-              owner: ${{ env.owner_name }}
-              repo: ${{ atomgit.event.repository.name }}
-              pr_number: ${{ atomgit.event.pull_request.number }}
-              token: ${{ atomgit.token }}
-              apply_label: 'true'
-              run_url: https://gitcode.com/${{ env.owner_name }}/${{ atomgit.event.repository.name }}/actions/runs/${{ atomgit.workflow_run_id }}
+              add_labels: ci-pipeline-running
+              remove_labels: ci-pipeline-success,ci-pipeline-failed #在仓库提前创建好标签
 
       Build_gcc:
         needs: Detect_file_changes
@@ -419,3 +415,19 @@ stages:
               cd ${WORKSPACE}/osu-benchmark
               sh run/run_osu.sh ${WORKSPACE}
 
+post: # 后处理：流水线达到终态后执行，按结果打标签
+  jobs:
+    label-result:
+      name: pr-label-complete
+      runs-on: [ self-hosted, arm, cpu=2 ]
+      container:
+        image: swr.cn-north-4.myhuaweicloud.com/cloud-hpckit/hpckit_openeuler_22.03_lts_sp2_arm:v1.3_rdma_libnl3_ccache
+      permissions:
+        repository: read
+        pr: write
+      steps:
+        - name: Set result label
+          uses: openlibing/pr-label-action@v1.1.0
+          with:
+            add_labels: ${{ pipeline.upstream_status == 'COMPLETED' && 'ci-pipeline-success' || 'ci-pipeline-failed' }}
+            remove_labels: ci-pipeline-running
