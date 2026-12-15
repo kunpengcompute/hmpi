@@ -149,7 +149,7 @@ stages:
             uses: openlibing/pr-label-action@v1.1.0
             with:
               add_labels: ci-pipeline-running
-              remove_labels: ci-pipeline-success,ci-pipeline-failed #在仓库提前创建好标签
+              remove_labels: ci-pipeline-passed,ci-pipeline-failed #在仓库提前创建好标签
 
       Build_gcc:
         needs: Detect_file_changes
@@ -445,5 +445,5 @@ post: # 后处理：流水线达到终态后执行，按结果打标签
         - name: Set result label
           uses: openlibing/pr-label-action@v1.1.0
           with:
-            add_labels: ${{ pipeline.upstream_status == 'COMPLETED' && 'ci-pipeline-success' || 'ci-pipeline-failed' }}
+            add_labels: ${{ pipeline.upstream_status == 'COMPLETED' && 'ci-pipeline-passed' || 'ci-pipeline-failed' }}
             remove_labels: ci-pipeline-running
