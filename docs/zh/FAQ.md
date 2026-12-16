@@ -471,18 +471,21 @@ pml_ucx.c:384 Error: ucp_ep_create(proc=1) failed: Destination is unreachable
         show_gids | grep -E "((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])" | grep v2 | awk '{print $3}'
         ```
 
+        查询结果如下：
+
         ```
         5
         ```
 
->![](public_sys-resources/icon-note.gif) **说明：**
->5：表示查询到的GID值。
+        > ![](public_sys-resources/icon-note.gif) **说明：**
+        > 
+        > 5：表示查询到的GID值。
 
-3. 执行以下命令，指定GID值为[步骤2](#d1e7678)中查询到的GID的值，例如5。
+    3. 执行以下命令，指定GID值为[步骤2](#d1e7678)中查询到的GID的值，例如5。
 
-    ```bash
-    mpirun -np <进程数> --hostfile <hostfile路径> -x UCX_IB_GID_INDEX=5 <运行作业路径>
-    ```
+        ```bash
+        mpirun -np <进程数> --hostfile <hostfile路径> -x UCX_IB_GID_INDEX=5 <运行作业路径>
+        ```
 
 - 多台作业执行节点GID不一致。
     1. 使用PuTTY工具，以Hyper MPI普通用户（例如“hmpi_user”）登录至作业执行节点。
