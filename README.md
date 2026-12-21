@@ -2,6 +2,8 @@
 
 ## 🔥Release Notes
 
+- [2026/12] UCX模块新增URMA组件，提供支持UB（Unified Bus，灵渠总线）UM（Unreliable Message）传输模式通信功能。
+- [2026/06] UCG模块新增MPI_Reduce_scatter、MPI_ireduce_scatter、MPI_Reduce_scatter_block、MPI_ireduce_scatter_block、MPI_Alltoallv、MPI_Alltoallw算法适配大规模应用场景；优化MPI_Group_union、MPI-IO接口的算法。
 - [2026/03] UCG模块新增集合通信MPI_Scatter、MPI_Iscatter、MPI_Gather、MPI_Igather、MPI_Gatherv、MPI_Igatherv算法适配大规模应用场景。
 - [2025/12] 修复了部分已知问题。
 - [2025/07] 修复了部分已知问题。
