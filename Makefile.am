@@ -23,7 +23,7 @@
 
 SUBDIRS = config contrib $(MCA_PROJECT_SUBDIRS) test
 DIST_SUBDIRS = config contrib $(MCA_PROJECT_DIST_SUBDIRS) test
-EXTRA_DIST = README INSTALL VERSION Doxyfile LICENSE autogen.pl README.JAVA.txt AUTHORS
+EXTRA_DIST = README.md INSTALL VERSION Doxyfile LICENSE autogen.pl README.JAVA.txt AUTHORS
 
 include examples/Makefile.include
 

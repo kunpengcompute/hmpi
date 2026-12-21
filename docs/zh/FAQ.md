@@ -690,7 +690,7 @@ mpirun noticed that process rank 5 with PID 435171 on node arm-129 exited on sig
 
 **现象描述<a name="title4232mcpsimp"></a>**
 
-在单节点或者多节点运行MPI作业，指定-bind-to core，报错“failed to bind memory”。
+在单节点或者多节点运行MPI作业，指定--bind-to core，报错“failed to bind memory”。
 
 ```
 --------------------------------------------------------------------------
