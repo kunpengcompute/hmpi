@@ -38,13 +38,13 @@ Hyper MPI（简称HMPI）是在Open MPI的基础上，结合Open UCX (Unified Co
 
 若您希望**从零到以快速体验**项目能力，参照下述编译安装教程
 
-### 1. [获取HCPKit软件包](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/instg/KunpengHPCKit_install_007.html)
+### 1. [获取HCPKit软件包](https://www.hikunpeng.com/developer/hpc/hpckit-download)
 
 #### 下载HPCKit软件包（HPCKit版本号根据实际情况调整）
 ```
 wget https://mirrors.huaweicloud.com/kunpeng/archive/HPC/HPCKit/HPCKit_26.0.RC1_Linux-aarch64.tar.gz
 ```
-### 2. [安装HPCKit](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/instg/KunpengHPCKit_install_012.html)
+### 2. [安装HPCKit](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_025.html)
 
 #### 解压 HPCKit 软件安装包（HPCKit版本号根据实际情况调整）
 
@@ -58,7 +58,7 @@ tar xvf HPCKit_26.0.RC1_Linux-aarch64.tar.gz
 sh HPCKit_26.0.RC1_Linux-aarch64/install.sh -y --prefix=[HPCkit安装目录]
 ~~~
 
-### 3. [设置环境变量](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/instg/KunpengHPCKit_install_012.html)
+### 3. [设置环境变量](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/instg/KunpengHPCKit_install_015.html)
 
 #### 加载 module
 
@@ -211,7 +211,7 @@ osu_alltoall
 
 若您已学习**编译安装**，对本项目有一定认知，并希望**深入了解和体验项目**，请访问下述详细教程。
 
-1. [开发指南](https://www.hikunpeng.com/document/detail/zh/kunpenghpcs/hpckit/devg/userg_huaweimpi_0003.html)：提供详细接口开发指南，从零学习接口功能与开发。
+1. [开发指南](https://atomgit.com/kunpengcompute/hmpi/blob/main/docs/zh/menu/HyperMPI_development_guide.md)：提供详细接口开发指南，从零学习接口功能与开发。
 
 ## 🤝联系我们
 本项目功能文档正在持续更新和完善中，建议您关注最新版本。
